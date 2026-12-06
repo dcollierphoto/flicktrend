@@ -1,0 +1,113 @@
+# Pulls trending movies, the most popular movies on each US streaming service,
+# and a set of themed collections from TMDB. Reads the token from the TMDB_TOKEN environment variable.
+import os, re, json, urllib.request, urllib.parse, datetime
+from concurrent.futures import ThreadPoolExecutor
+T = os.environ["TMDB_TOKEN"]
+H = {"Authorization": "Bearer " + T, "accept": "application/json"}
+def get(path):
+    req = urllib.request.Request("https://api.themoviedb.org/3" + path, headers=H)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+def kw(q):
+    r = get("/search/keyword?query=" + urllib.parse.quote(q))["results"]
+    return r[0]["id"] if r else None
+PROV = {8: "N", 9: "P", 337: "D", 1899: "M", 15: "H", 350: "A", 386: "K", 531: "R"}
+
+def trending(window):
+    ids = []
+    for p in range(1, 6):
+        ids += [m["id"] for m in get("/trending/movie/%s?language=en-US&page=%d" % (window, p))["results"]]
+    return ids
+day, week = trending("day"), trending("week")
+drank = {m: i + 1 for i, m in enumerate(day)}
+wrank = {m: i + 1 for i, m in enumerate(week)}
+
+sr = {}
+for pid, code in PROV.items():
+    res = []
+    for p in (1, 2):
+        res += get("/discover/movie?language=en-US&watch_region=US&with_watch_providers=%d&with_watch_monetization_types=flatrate&sort_by=popularity.desc&page=%d" % (pid, p))["results"]
+    for i, m in enumerate(res[:30]):
+        sr.setdefault(m["id"], {})[code] = i + 1
+
+B = "&include_adult=false&language=en-US"
+COLLS = [
+ ("80s", "The 80s", "Big hair, bigger movies.", "primary_release_date.gte=1980-01-01&primary_release_date.lte=1989-12-31&vote_count.gte=2000&sort_by=popularity.desc"),
+ ("90s", "The 90s", "Rewind to the video store era.", "primary_release_date.gte=1990-01-01&primary_release_date.lte=1999-12-31&vote_count.gte=2000&sort_by=popularity.desc"),
+ ("y1983", "Top movies of 1983", "One year, the best of it.", "primary_release_year=1983&vote_count.gte=500&sort_by=vote_average.desc"),
+ ("y1999", "Top movies of 1999", "Maybe the best year in movies.", "primary_release_year=1999&vote_count.gte=1000&sort_by=vote_average.desc"),
+ ("spooky", "Spooky but PG", "Scares the whole family can handle.", "with_genres=27&certification_country=US&certification.lte=PG&vote_count.gte=300&sort_by=popularity.desc"),
+ ("family", "Family movie night", "Something everyone agrees on.", "with_genres=10751&certification_country=US&certification.lte=PG&vote_count.gte=2000&sort_by=popularity.desc"),
+ ("laugh", "Laugh out loud", "Comedies that hold up.", "with_genres=35&vote_count.gte=3000&vote_average.gte=7&sort_by=popularity.desc"),
+ ("gems", "Hidden gems", "Great movies hardly anyone has seen.", "vote_average.gte=7.5&vote_count.gte=300&vote_count.lte=1500&sort_by=vote_average.desc"),
+ ("mind", "Mind benders", "Movies you will argue about afterward.", "with_genres=878,9648&vote_average.gte=7&vote_count.gte=2000&sort_by=popularity.desc"),
+ ("date", "Date night", "Romance that is not cheesy.", "with_genres=10749&vote_average.gte=7&vote_count.gte=2000&sort_by=popularity.desc"),
+ ("adultanim", "Animation for grown-ups", "Not just for kids.", "with_genres=16&certification_country=US&certification.gte=PG-13&vote_count.gte=300&sort_by=popularity.desc"),
+ ("short", "Under 90 minutes", "Short and sweet.", "with_runtime.gte=60&with_runtime.lte=90&vote_average.gte=7&vote_count.gte=1500&sort_by=popularity.desc"),
+ ("true", "Based on a true story", "Crazier because it happened.", "with_keywords=KW:based on a true story&vote_count.gte=2000&sort_by=popularity.desc"),
+ ("heist", "Heist night", "Plans, crews and things going wrong.", "with_keywords=KW:heist&vote_count.gte=1000&sort_by=popularity.desc"),
+ ("cult", "Cult classics", "Weird, loved and quotable.", "with_keywords=KW:cult film&vote_count.gte=500&sort_by=popularity.desc"),
+ ("road", "Road trip", "Buckle up.", "with_keywords=KW:road trip&vote_count.gte=500&sort_by=popularity.desc"),
+ ("space", "Out of this world", "Space, ships and the unknown.", "with_keywords=KW:space&vote_count.gte=2000&sort_by=popularity.desc"),
+ ("book", "Page to screen", "Movies based on books.", "with_keywords=KW:based on novel or book&vote_count.gte=3000&sort_by=popularity.desc"),
+]
+OSCAR = [("Gladiator",2000),("A Beautiful Mind",2001),("Chicago",2002),("The Lord of the Rings: The Return of the King",2003),("Million Dollar Baby",2004),("Crash",2004),("The Departed",2006),("No Country for Old Men",2007),("Slumdog Millionaire",2008),("The Hurt Locker",2008),("The King's Speech",2010),("The Artist",2011),("Argo",2012),("12 Years a Slave",2013),("Birdman or (The Unexpected Virtue of Ignorance)",2014),("Spotlight",2015),("Moonlight",2016),("The Shape of Water",2017),("Green Book",2018),("Parasite",2019),("Nomadland",2020),("CODA",2021),("Everything Everywhere All at Once",2022),("Oppenheimer",2023),("Anora",2024)]
+
+coll_ids = {}   # collection id -> [movie ids]
+colls_out = []
+for cid, name, blurb, q in COLLS:
+    try:
+        q = re.sub(r"KW:([^&]+)", lambda m: str(kw(m.group(1))), q)
+        if "None" in q: continue
+        res = get("/discover/movie?" + q + B)["results"][:20]
+        if res:
+            coll_ids[cid] = [m["id"] for m in res]
+            colls_out.append({"id": cid, "name": name, "blurb": blurb})
+    except Exception as e:
+        print("skip", cid, e)
+ids = []
+for title, y in OSCAR:
+    for yy in (y, y + 1, y - 1):
+        try:
+            r = get("/search/movie?query=" + urllib.parse.quote(title) + "&primary_release_year=%d" % yy + B)["results"]
+        except Exception:
+            r = []
+        if r:
+            ids.append(r[0]["id"]); break
+if ids:
+    coll_ids["oscar"] = ids
+    colls_out.append({"id": "oscar", "name": "Best Picture winners", "blurb": "Every winner from the 2001 to 2025 Academy Awards."})
+
+inc = {}
+for cid, l in coll_ids.items():
+    for m in l: inc.setdefault(m, []).append(cid)
+allids = list(dict.fromkeys(day[:20] + list(sr.keys()) + [m for l in coll_ids.values() for m in l]))
+
+def build(mid):
+    d = get("/movie/%d?language=en-US&append_to_response=videos,watch/providers" % mid)
+    prov = d.get("watch/providers", {}).get("results", {}).get("US", {})
+    svs = []
+    for p in prov.get("flatrate", []):
+        c = PROV.get(p["provider_id"])
+        if c and c not in svs: svs.append(c)
+    vids = [v for v in d.get("videos", {}).get("results", []) if v["site"] == "YouTube" and v["type"] == "Trailer"]
+    vids.sort(key=lambda v: (not v.get("official", False), v["published_at"]))
+    return {
+        "id": mid, "t": d["title"], "y": int((d.get("release_date") or "0")[:4] or 0),
+        "rt": d.get("runtime") or 0, "g": [g["name"] for g in d.get("genres", [])][:3],
+        "sv": svs, "sr": sr.get(mid, {}), "c": inc.get(mid, []),
+        "rank": drank.get(mid, 0), "wk": wrank.get(mid, 0),
+        "pop": round(d.get("popularity", 0)), "va": round(d.get("vote_average", 0), 1),
+        "syn": d.get("overview", ""), "yt": vids[0]["key"] if vids else "",
+        "poster": d.get("poster_path") or ""
+    }
+def safe(mid):
+    try: return build(mid)
+    except Exception as e:
+        print("skip", mid, e); return None
+with ThreadPoolExecutor(8) as ex:
+    out = [m for m in ex.map(safe, allids) if m]
+out.sort(key=lambda m: -m["pop"])
+json.dump({"updated": datetime.datetime.now().isoformat(timespec="minutes"), "collections": colls_out, "movies": out},
+          open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json"), "w"))
+print("ok", len(out), "movies,", len(colls_out), "collections,", sum(1 for x in out if x["sv"]), "streaming now,", sum(1 for x in out if x["yt"]), "trailers")

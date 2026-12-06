@@ -26,7 +26,7 @@ sr = {}
 for pid, code in PROV.items():
     res = []
     for p in (1, 2):
-        res += get("/discover/movie?language=en-US&watch_region=US&with_watch_providers=%d&with_watch_monetization_types=flatrate%7Cfree%7Cads&sort_by=popularity.desc&page=%d" % (pid, p))["results"]
+        res += get("/discover/movie?language=en-US&watch_region=US&with_watch_providers=%d&with_watch_monetization_types=flatrate%%7Cfree%%7Cads&sort_by=popularity.desc&page=%d" % (pid, p))["results"]
     for i, m in enumerate(res[:30]):
         sr.setdefault(m["id"], {})[code] = i + 1
 

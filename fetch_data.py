@@ -4,10 +4,16 @@ import os, re, json, urllib.request, urllib.parse, datetime
 from concurrent.futures import ThreadPoolExecutor
 T = os.environ["TMDB_TOKEN"]
 H = {"Authorization": "Bearer " + T, "accept": "application/json"}
+import time
 def get(path):
-    req = urllib.request.Request("https://api.themoviedb.org/3" + path, headers=H)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    for t in range(4):
+        try:
+            req = urllib.request.Request("https://api.themoviedb.org/3" + path, headers=H)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except Exception as e:
+            if t == 3: raise
+            time.sleep(1 + t)
 def kw(q):
     r = get("/search/keyword?query=" + urllib.parse.quote(q))["results"]
     return r[0]["id"] if r else None
@@ -23,12 +29,14 @@ drank = {m: i + 1 for i, m in enumerate(day)}
 wrank = {m: i + 1 for i, m in enumerate(week)}
 
 sr = {}
+catalog = set()
 for pid, code in PROV.items():
     res = []
-    for p in (1, 2):
+    for p in range(1, 9):
         res += get("/discover/movie?language=en-US&watch_region=US&with_watch_providers=%d&with_watch_monetization_types=flatrate%%7Cfree%%7Cads&sort_by=popularity.desc&page=%d" % (pid, p))["results"]
-    for i, m in enumerate(res[:30]):
-        sr.setdefault(m["id"], {})[code] = i + 1
+    for i, m in enumerate(res):
+        catalog.add(m["id"])
+        if i < 30: sr.setdefault(m["id"], {})[code] = i + 1
 
 B = "&include_adult=false&language=en-US"
 COLLS = [
@@ -59,7 +67,7 @@ for cid, name, blurb, q in COLLS:
     try:
         q = re.sub(r"KW:([^&]+)", lambda m: str(kw(m.group(1))), q)
         if "None" in q: continue
-        res = get("/discover/movie?" + q + B)["results"][:20]
+        res = (get("/discover/movie?" + q + B)["results"] + get("/discover/movie?" + q + B + "&page=2")["results"])[:40]
         if res:
             coll_ids[cid] = [m["id"] for m in res]
             colls_out.append({"id": cid, "name": name, "blurb": blurb})
@@ -78,10 +86,27 @@ if ids:
     coll_ids["oscar"] = ids
     colls_out.append({"id": "oscar", "name": "Best Picture winners", "blurb": "Every winner from the 2001 to 2025 Academy Awards."})
 
+PEOPLE = [("Bill Murray","Bill Murray day","From Ghostbusters to Groundhog Day."),("Harold Ramis","Harold Ramis day","The writer, director and funny guy behind your favorites."),("John Hughes","John Hughes day","Sixteen Candles and the whole teenage 80s."),("Eddie Murphy","Eddie Murphy day","Fast, loud and endlessly quotable."),("Tom Hanks","Tom Hanks day","America's favorite everyman."),("Harrison Ford","Harrison Ford day","Whips, blasters and scowls."),("Michael J. Fox","Michael J. Fox day","Back to the Future and beyond."),("Steve Martin","Steve Martin day","Wild and a little bit wise."),("Robin Williams","Robin Williams day","Pure joy and the occasional gut punch."),("Billy Crystal","Billy Crystal day","City Slickers and more."),("Jim Carrey","Jim Carrey day","Rubber face, big heart."),("Arnold Schwarzenegger","Arnold day","Big action, bigger one-liners."),("Meryl Streep","Meryl Streep day","Pick any year, she is great in it."),("Denzel Washington","Denzel day","Cool, serious and always worth it.")]
+for nm, title, blurb in PEOPLE:
+    try:
+        pr = get("/search/person?query=" + urllib.parse.quote(nm))["results"]
+        if not pr: continue
+        res = get("/discover/movie?with_people=%d&sort_by=vote_count.desc&vote_count.gte=300" % pr[0]["id"] + B)["results"][:24]
+        if len(res) >= 6:
+            cid = "p" + str(pr[0]["id"])
+            coll_ids[cid] = [m["id"] for m in res]
+            colls_out.append({"id": cid, "name": title, "blurb": blurb})
+    except Exception as e:
+        print("skip", nm, e)
+classics = []
+for lo, hi in ((1970,1979),(1980,1989),(1990,1999),(2000,2009)):
+    for p in range(1, 6):
+        classics += [m["id"] for m in get("/discover/movie?primary_release_date.gte=%d-01-01&primary_release_date.lte=%d-12-31&vote_count.gte=1500&sort_by=popularity.desc&page=%d" % (lo, hi, p) + B)["results"]]
+
 inc = {}
 for cid, l in coll_ids.items():
     for m in l: inc.setdefault(m, []).append(cid)
-allids = list(dict.fromkeys(day[:20] + list(sr.keys()) + [m for l in coll_ids.values() for m in l]))
+allids = list(dict.fromkeys(day[:20] + list(catalog) + classics + [m for l in coll_ids.values() for m in l]))
 
 def build(mid):
     d = get("/movie/%d?language=en-US&append_to_response=videos,watch/providers" % mid)
@@ -105,7 +130,7 @@ def safe(mid):
     try: return build(mid)
     except Exception as e:
         print("skip", mid, e); return None
-with ThreadPoolExecutor(8) as ex:
+with ThreadPoolExecutor(12) as ex:
     out = [m for m in ex.map(safe, allids) if m]
 out.sort(key=lambda m: -m["pop"])
 json.dump({"updated": datetime.datetime.now().isoformat(timespec="minutes"), "collections": colls_out, "movies": out},

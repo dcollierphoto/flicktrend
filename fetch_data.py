@@ -11,7 +11,7 @@ def get(path):
 def kw(q):
     r = get("/search/keyword?query=" + urllib.parse.quote(q))["results"]
     return r[0]["id"] if r else None
-PROV = {8: "N", 9: "P", 337: "D", 1899: "M", 15: "H", 350: "A", 386: "K", 531: "R", 73: "T", 300: "U", 207: "O", 43: "Z", 526: "C", 258: "F", 99: "S"}
+PROV = {8: "N", 9: "P", 337: "D", 1899: "M", 15: "H", 350: "A", 386: "K", 531: "R", 73: "T", 300: "U", 207: "O", 43: "Z", 526: "C", 258: "F", 99: "S", 235: "Y"}
 
 def trending(window):
     ids = []

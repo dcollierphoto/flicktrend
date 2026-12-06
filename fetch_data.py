@@ -11,7 +11,7 @@ def get(path):
 def kw(q):
     r = get("/search/keyword?query=" + urllib.parse.quote(q))["results"]
     return r[0]["id"] if r else None
-PROV = {8: "N", 9: "P", 337: "D", 1899: "M", 15: "H", 350: "A", 386: "K", 531: "R"}
+PROV = {8: "N", 9: "P", 337: "D", 1899: "M", 15: "H", 350: "A", 386: "K", 531: "R", 73: "T", 300: "U", 207: "O", 43: "Z", 526: "C", 258: "F", 99: "S"}
 
 def trending(window):
     ids = []
@@ -26,7 +26,7 @@ sr = {}
 for pid, code in PROV.items():
     res = []
     for p in (1, 2):
-        res += get("/discover/movie?language=en-US&watch_region=US&with_watch_providers=%d&with_watch_monetization_types=flatrate&sort_by=popularity.desc&page=%d" % (pid, p))["results"]
+        res += get("/discover/movie?language=en-US&watch_region=US&with_watch_providers=%d&with_watch_monetization_types=flatrate%7Cfree%7Cads&sort_by=popularity.desc&page=%d" % (pid, p))["results"]
     for i, m in enumerate(res[:30]):
         sr.setdefault(m["id"], {})[code] = i + 1
 
@@ -87,7 +87,7 @@ def build(mid):
     d = get("/movie/%d?language=en-US&append_to_response=videos,watch/providers" % mid)
     prov = d.get("watch/providers", {}).get("results", {}).get("US", {})
     svs = []
-    for p in prov.get("flatrate", []):
+    for p in prov.get("flatrate", []) + prov.get("free", []) + prov.get("ads", []):
         c = PROV.get(p["provider_id"])
         if c and c not in svs: svs.append(c)
     vids = [v for v in d.get("videos", {}).get("results", []) if v["site"] == "YouTube" and v["type"] == "Trailer"]

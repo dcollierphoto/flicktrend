@@ -328,7 +328,7 @@ $("chart").onclick=function(e){var b=e.target.closest(".card");if(b)openM(+b.dat
 $("prev").onclick=function(){$("chart").scrollBy({left:-480,behavior:"smooth"})};
 $("next").onclick=function(){$("chart").scrollBy({left:480,behavior:"smooth"})};
 
-function inColl(m){return m.c&&S.colls.some(function(x){return m.c.indexOf(x)>=0})}
+function inColl(m){return m.c&&S.colls.every(function(x){return m.c.indexOf(x)>=0})}
 function onSel(m){return m.sv.some(function(c){return S.sel.indexOf(c)>=0})}
 function okG(m){
  if(!matchMix(m))return false;
@@ -342,7 +342,7 @@ function drawVibes(){
  $("vibes").innerHTML=shown.map(function(c){return'<button class="chip'+(S.colls.indexOf(c.id)>=0?" on":"")+'" data-c="'+c.id+'">'+esc(c.name)+'</button>'}).join("");
  var sel=COLLS.filter(function(x){return S.colls.indexOf(x.id)>=0}),note="";
  if(sel.length){var all=D.filter(inColl),mine=all.filter(onSel);
-  note='<span>'+(sel.length===1?esc(sel[0].blurb)+" ":"")+(S.sel.length?mine.length+" of "+all.length+" are on your services.":all.length+" movies.")+'</span>'+(S.sel.length?' <button class="chip" id="allsv">'+(S.allSvc?"Only my services":"Show all "+all.length)+'</button>':'')}
+  note='<span>'+(sel.length===1?esc(sel[0].blurb)+" ":"")+(sel.length>1&&!all.length?"No movies match all of these. Try taking one off.":S.sel.length?mine.length+" of "+all.length+" are on your services.":all.length+" movies.")+'</span>'+(S.sel.length?' <button class="chip" id="allsv">'+(S.allSvc?"Only my services":"Show all "+all.length)+'</button>':'')}
  $("vnote").innerHTML=note}
 $("vibes").onclick=function(e){var b=e.target.closest("button");if(!b)return;var id=b.dataset.c,i=S.colls.indexOf(id);if(i>=0)S.colls.splice(i,1);else S.colls.push(id);mixChanged()};
 $("vnote").onclick=function(e){if(e.target.id==="allsv"){S.allSvc=!S.allSvc;S.shown=48;drawVibes();drawGrid();decide()}};

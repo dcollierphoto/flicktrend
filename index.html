@@ -349,15 +349,16 @@ $("vnote").onclick=function(e){if(e.target.id==="allsv"){S.allSvc=!S.allSvc;S.sh
 $("shuf").onclick=function(){S.seed++;drawVibes()};
 
 function nrm(t){return String(t).toLowerCase().replace(/[\u2019\u2018']/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
+function mq(m,q){if(m._s===undefined)m._s=nrm(m.t+" "+(m.dir||[]).join(" ")+" "+(m.cast||[]).join(" "));return m._s.indexOf(q)>=0}
 function tSearch(){var q=nrm($("tq").value),box=$("tr");if(!q){box.style.display="none";return}
- var r=D.filter(function(m){return nrm(m.t).indexOf(q)>=0}).sort(function(a,b){return b.pop-a.pop}).slice(0,8);
+ var r=D.filter(function(m){return mq(m,q)}).sort(function(a,b){return b.pop-a.pop}).slice(0,8);
  box.innerHTML=r.length?r.map(function(m){return'<button data-id="'+m.id+'">'+esc(m.t)+'<small>'+m.y+' · '+(m.sv.length?svName(m)||SV[m.sv[0]][0]:nosv(m))+'</small></button>'}).join(""):'<button disabled>No matches</button>';box.style.display="block"}
 $("tq").oninput=tSearch;$("tq").onfocus=tSearch;
 $("tr").onclick=function(e){var b=e.target.closest("button[data-id]");if(!b)return;$("tr").style.display="none";openM(+b.dataset.id)};
 document.addEventListener("click",function(e){if(!e.target.closest(".tsw"))$("tr").style.display="none"});
 function drawGrid(){
  var q=nrm($("q").value),g=$("genre").value,s=$("sort").value;
- var l=D.filter(function(m){return(q?nrm(m.t).indexOf(q)>=0:okG(m))&&(!g||m.g.indexOf(g)>=0)&&(!S.showWL||WL.indexOf(m.id)>=0)});
+ var l=D.filter(function(m){return(q?mq(m,q):okG(m))&&(!g||m.g.indexOf(g)>=0)&&(!S.showWL||WL.indexOf(m.id)>=0)});
  l.sort(function(x,y){return s==="pop"?y.pop-x.pop:s==="d"?climb(y)-climb(x)||y.pop-x.pop:s==="va"?y.va-x.va:s==="y"?y.y-x.y||y.pop-x.pop:(x.rt||999)-(y.rt||999)});
  var total=l.length;l=l.slice(0,S.shown);
  $("grid").innerHTML=l.map(function(m){return'<button class="tile" data-id="'+m.id+'">'+poster(m,1)+'<div class="tt">'+esc(m.t)+'</div><div class="tm">'+m.y+' · '+fmtRt(m.rt)+'</div>'+dots(m)+'</button>'}).join("")||'<div class="empty" style="grid-column:1/-1">'+(S.showWL?"Your watchlist is empty. Open a movie and tap Save.":"No matches.")+'</div>';
@@ -413,7 +414,7 @@ document.addEventListener("click",function(e){var b=e.target.closest(".rqb");if(
 var RL=[],RSHOWN=0;
 function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small>'+dots(m)+'</div><div class="rb"><button class="d'+(r===-1?" on":"")+'" data-r="-1" aria-label="Not for me">👎</button><button class="l'+(r===2?" on":"")+'" data-r="2" aria-label="Love it">♥</button><button class="u'+(r===1?" on":"")+'" data-r="1" aria-label="Like it">👍</button></div><button class="ws'+(WL.indexOf(m.id)>=0?" on":"")+'" data-w="1">'+(WL.indexOf(m.id)>=0?"On my want-to-see list ✓":"+ Want to see")+'</button></div>'}
 var RMODE="one",RI=0;
-function rtList(){var q=nrm($("rtq").value);RL=D.filter(function(m){return m.poster&&(!q||nrm(m.t).indexOf(q)>=0)}).sort(function(a,b){return b.pop-a.pop});RSHOWN=0;RI=0;$("rtg").innerHTML="";
+function rtList(){var q=nrm($("rtq").value);RL=D.filter(function(m){return m.poster&&(!q||mq(m,q))}).sort(function(a,b){return b.pop-a.pop});RSHOWN=0;RI=0;$("rtg").innerHTML="";
  $("rtg").style.display=RMODE==="grid"?"grid":"none";$("one").style.display=RMODE==="one"?"block":"none";
  if(RMODE==="grid")rtMore();else{oneDraw();rtInfo()}}
 function oneDraw(){

@@ -152,7 +152,7 @@ def build(mid):
         "pop": round(d.get("popularity", 0)), "va": round(d.get("vote_average", 0), 1),
         "syn": d.get("overview", ""), "yt": vids[0]["key"] if vids else "",
         "poster": d.get("poster_path") or "",
-        "ot": ot[:6], "rb": rb[:9], "cr": cr, "dir": dr, "cast": cast
+        "ot": ot[:6], "rb": rb[:9], "cr": cr, "wl": prov.get("link", ""), "dir": dr, "cast": cast
     }
 def safe(mid):
     try: return build(mid)

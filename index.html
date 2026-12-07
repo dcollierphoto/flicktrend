@@ -370,7 +370,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeM()});
 
 var RATE={};try{RATE=JSON.parse(localStorage.getItem("ft_rate")||"{}");if(localStorage.getItem("ft_rate_v")!=="2"){for(var k0 in RATE)if(RATE[k0]===1)RATE[k0]=2;localStorage.setItem("ft_rate",JSON.stringify(RATE));localStorage.setItem("ft_rate_v","2")}}catch(e){}
 
-var SYNC_URL="",SYNC_OK=false,SYNC_T=0,SID="";
+var SYNC_URL="https://flicktrend-sync.dcollierphoto.workers.dev",SYNC_OK=false,SYNC_T=0,SID="";
 function syncId(){var a="abcdefghijklmnopqrstuvwxyz0123456789",o="",r=new Uint8Array(24);crypto.getRandomValues(r);for(var i=0;i<24;i++)o+=a[r[i]%36];return o}
 function syncPull(){return new Promise(function(done){
  if(!SYNC_URL)return done();

@@ -61,6 +61,7 @@ COLLS = [
 ]
 OSCAR = [("Gladiator",2000),("A Beautiful Mind",2001),("Chicago",2002),("The Lord of the Rings: The Return of the King",2003),("Million Dollar Baby",2004),("Crash",2004),("The Departed",2006),("No Country for Old Men",2007),("Slumdog Millionaire",2008),("The Hurt Locker",2008),("The King's Speech",2010),("The Artist",2011),("Argo",2012),("12 Years a Slave",2013),("Birdman or (The Unexpected Virtue of Ignorance)",2014),("Spotlight",2015),("Moonlight",2016),("The Shape of Water",2017),("Green Book",2018),("Parasite",2019),("Nomadland",2020),("CODA",2021),("Everything Everywhere All at Once",2022),("Oppenheimer",2023),("Anora",2024)]
 
+pname = {}
 coll_ids = {}   # collection id -> [movie ids]
 colls_out = []
 for cid, name, blurb, q in COLLS:
@@ -91,10 +92,11 @@ for nm, title, blurb in PEOPLE:
     try:
         pr = get("/search/person?query=" + urllib.parse.quote(nm))["results"]
         if not pr: continue
-        res = get("/discover/movie?with_people=%d&sort_by=vote_count.desc&vote_count.gte=300" % pr[0]["id"] + B)["results"][:24]
+        res = get("/discover/movie?with_people=%d&sort_by=vote_count.desc&vote_count.gte=300" % pr[0]["id"] + B)["results"][:40]
         if len(res) >= 6:
             cid = "p" + str(pr[0]["id"])
             coll_ids[cid] = [m["id"] for m in res]
+            pname[cid] = nm
             colls_out.append({"id": cid, "name": title, "blurb": blurb})
     except Exception as e:
         print("skip", nm, e)
@@ -160,6 +162,11 @@ def safe(mid):
         print("skip", mid, e); return None
 with ThreadPoolExecutor(12) as ex:
     out = [m for m in ex.map(safe, allids) if m]
+for m in out:
+    m["c"] = [c for c in m["c"] if c not in pname or pname[c] in m["dir"] or pname[c] in m["cast"][:8]]
+for c in [c for c in pname if sum(1 for m in out if c in m["c"]) < 6]:
+    colls_out[:] = [x for x in colls_out if x["id"] != c]
+    for m in out: m["c"] = [k for k in m["c"] if k != c]
 out.sort(key=lambda m: -m["pop"])
 json.dump({"updated": datetime.datetime.now().isoformat(timespec="minutes"), "collections": colls_out, "movies": out},
           open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json"), "w"))

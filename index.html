@@ -39,9 +39,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .go{margin-top:18px;padding:14px 22px;border-radius:14px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#1a0b10;font-weight:700;font-size:16px;width:100%;transition:transform .15s}
 .go:active{transform:scale(.98)}
 .alts{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
-.alt{flex:none;width:84px;text-align:left}
-.alt .poster{width:84px;height:126px;font-size:11px}
-.alt .at{font-size:11.5px;margin-top:4px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alt{flex:none;width:112px;text-align:left;align-self:flex-start;display:block}
+.alt .poster{width:112px;height:168px;font-size:12px}
+.alt .at{font-size:12.5px;font-weight:600;margin-top:6px;color:var(--tx);line-height:1.2}
 .pick{display:flex;gap:16px;align-items:center;min-height:210px}
 .pick .poster{width:130px;height:195px;flex:none;font-size:15px}
 .pick h2{font-size:22px;letter-spacing:-.02em;margin-bottom:4px}
@@ -186,7 +186,8 @@ function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;
 function pu(m){return m.poster.indexOf('data:')===0?m.poster:'https://image.tmdb.org/t/p/w342'+m.poster}
 var CAN_EMBED=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
 function poster(m){var h=hue(m.t);return'<div class="poster" style="background:linear-gradient(160deg,hsl('+h+',60%,40%),hsl('+((h+50)%360)+',60%,15%))">'+(m.poster?'<img src="'+pu(m)+'" alt="'+esc(m.t)+' poster" loading="lazy">':'<div style="padding:10px;position:relative">'+esc(m.t)+'</div>')+'</div>'}
-function dots(m){return'<div class="dots">'+(m.sv.length?m.sv.slice(0,3).map(function(s){return'<span class="sb" style="background:'+SV[s][1]+'">'+SV[s][0]+'</span>'}).join("")+(m.sv.length>3?'<span class="tag">+'+(m.sv.length-3)+'</span>':''):'<span class="tag">'+nosv(m)+'</span>')+'</div>'}
+function svSorted(m){return m.sv.slice().sort(function(a,b){return (S.sel.indexOf(b)>=0)-(S.sel.indexOf(a)>=0)})}
+function dots(m,all){var s=svSorted(m),n=all?s.length:3;return'<div class="dots">'+(s.length?s.slice(0,n).map(function(c){return'<span class="sb" style="background:'+SV[c][1]+'">'+SV[c][0]+'</span>'}).join("")+(s.length>n?'<span class="tag">+'+(s.length-n)+'</span>':''):'<span class="tag">'+nosv(m)+'</span>')+'</div>'}
 function nosv(m){return m.y&&m.y<new Date().getFullYear()?"Rent or buy":"Theaters or coming soon"}
 function fmtRt(n){return n?Math.floor(n/60)+"h "+(n%60)+"m":"Runtime TBA"}
 function trailer(m){return m.yt?"https://www.youtube.com/watch?v="+m.yt:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.t+" trailer")}
@@ -243,11 +244,11 @@ function decide(){
  if(!p.length){ALTS=[];showPick(null);$("alts").innerHTML="";return}
  var c=p.filter(function(m){return RATE[m.id]!==-1}).slice(0,40).map(function(m){return{m:m,s:tscore(m)+(m.id===last?-50:0)}}).sort(function(a,b){return b.s-a.s}).map(function(x){return x.m});
  last=c[0].id;ALTS=c.slice(1,11);showPick(c[0]);drawAlts()}
-function drawAlts(){$("alts").innerHTML=ALTS.map(function(m){return'<button class="alt" data-id="'+m.id+'">'+poster(m)+'<div class="at">'+esc(m.t)+'</div></button>'}).join("")}
+function drawAlts(){$("alts").innerHTML=ALTS.map(function(m){return'<button class="alt" data-id="'+m.id+'">'+poster(m)+'<div class="at">'+esc(m.t)+'</div>'+dots(m)+'</button>'}).join("")}
 $("alts").onclick=function(e){var b=e.target.closest(".alt");if(!b)return;var m=byId(+b.dataset.id);last=m.id;showPick(m);$("pick").scrollIntoView({behavior:"smooth",block:"nearest"})};
 function showPick(m){
  if(!m){$("pick").innerHTML='<div class="meta">Nothing fits that mix. Try taking one choice off.</div>';return}
- $("pick").innerHTML=poster(m)+'<div><div class="lbl" style="margin-top:0">Tonight\'s pick</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+'</div><div class="why">'+why(m)+'</div>'+dots(m)+'<div class="btnrow" style="margin-top:12px"><a class="btn pri" id="tbtn" target="_blank" rel="noopener" href="'+trailer(m)+'">Watch trailer</a><button class="btn" id="more">Details</button></div></div>';
+ $("pick").innerHTML=poster(m)+'<div><div class="lbl" style="margin-top:0">Tonight\'s pick</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+'</div><div class="why">'+why(m)+'</div>'+'<div class="lbl" style="margin:10px 0 2px">Where to watch</div>'+dots(m,true)+'<div class="btnrow" style="margin-top:12px"><a class="btn pri" id="tbtn" target="_blank" rel="noopener" href="'+trailer(m)+'">Watch trailer</a><button class="btn" id="more">Details</button></div></div>';
  $("more").onclick=function(){openM(m.id)};var tb=$("tbtn");if(tb&&CAN_EMBED&&m.yt)tb.onclick=function(e){e.preventDefault();openM(m.id,true)}}
 $("go").onclick=decide;
 $("clr").onclick=function(){S.moods=[];S.decs=[];S.gens=[];S.colls=[];mixChanged()};
@@ -325,7 +326,7 @@ function recompute(){TASTE={g:{},d:{}};var ids=Object.keys(RATE).concat(WL.filte
 function saveRate(){try{localStorage.setItem("ft_rate",JSON.stringify(RATE))}catch(e){}recompute()}
 function tscore(m){if(RATE[m.id]===-1)return-999;var s=RATE[m.id]===1?3:0;m.g.forEach(function(g){s+=TASTE.g[g]||0});s+=(TASTE.d[Math.floor(m.y/10)*10]||0)*.7;return s+m.va*.3+Math.log(m.pop+1)*.15+Math.random()*1.5}
 var RL=[],RSHOWN=0;
-function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small></div><div class="rb"><button class="l'+(r===1?" on":"")+'" data-r="1" aria-label="Love it">♥</button><button class="d'+(r===-1?" on":"")+'" data-r="-1" aria-label="Not for me">👎</button></div><button class="ws'+(WL.indexOf(m.id)>=0?" on":"")+'" data-w="1">'+(WL.indexOf(m.id)>=0?"On my want-to-see list ✓":"+ Want to see")+'</button></div>'}
+function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small>'+dots(m)+'</div><div class="rb"><button class="l'+(r===1?" on":"")+'" data-r="1" aria-label="Love it">♥</button><button class="d'+(r===-1?" on":"")+'" data-r="-1" aria-label="Not for me">👎</button></div><button class="ws'+(WL.indexOf(m.id)>=0?" on":"")+'" data-w="1">'+(WL.indexOf(m.id)>=0?"On my want-to-see list ✓":"+ Want to see")+'</button></div>'}
 function rtList(){var q=$("rtq").value.toLowerCase().trim();RL=D.filter(function(m){return m.poster&&(!q||m.t.toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return b.pop-a.pop});RSHOWN=0;$("rtg").innerHTML="";rtMore()}
 function rtMore(){var n=RL.slice(RSHOWN,RSHOWN+40);RSHOWN+=n.length;$("rtg").insertAdjacentHTML("beforeend",n.map(rcard).join(""));rtInfo()}
 function rtInfo(){var l=0,d=0;for(var k in RATE){if(RATE[k]===1)l++;else d++}$("rtInfo").textContent=l+" loved, "+d+" not for me, "+WL.length+" want to see"}

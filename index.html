@@ -16,6 +16,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 <body>
 <style>
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.tsw{position:relative;flex:1;max-width:420px;margin:0 16px}
+.tsw input{width:100%;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt,#fff);font-size:15px}
+.tr{position:absolute;left:0;right:0;top:46px;background:#16161f;border:1px solid #333;border-radius:14px;z-index:60;display:none;overflow:hidden;box-shadow:0 12px 30px #000a}
+.tr button{display:block;width:100%;text-align:left;padding:10px 14px;background:none;border:0;border-bottom:1px solid #26262f;color:#fff;font-size:14px}
+.tr button:hover{background:#22222d}.tr small{color:var(--mut);display:block;margin-top:2px}
+@media(max-width:560px){.top{flex-wrap:wrap;gap:8px}.tsw{order:3;flex:1 0 100%;max-width:none;margin:0}.date{display:none}}
 .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
 .logo{font-weight:800;font-size:24px;letter-spacing:-.03em}
 .logo span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -23,7 +29,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .note{background:#10261c;color:#8be8bb;border:1px solid #1d4a35;border-radius:10px;padding:8px 12px;font-size:12.5px;margin-bottom:14px}
 </style>
 <div class="wrap">
- <div class="top"><div class="logo">flick<span>trend</span></div><div class="date" id="date"></div></div>
+ <div class="top"><div class="logo">flick<span>trend</span></div><div class="tsw"><input id="tq" placeholder="Search any movie" aria-label="Search any movie" autocomplete="off"><div id="tr" class="tr"></div></div><div class="date" id="date"></div></div>
  <div class="note" id="note">Loading today's movies...</div>
 </div>
 
@@ -342,6 +348,12 @@ $("vnote").onclick=function(e){if(e.target.id==="allsv"){S.allSvc=!S.allSvc;S.sh
 $("shuf").onclick=function(){S.seed++;drawVibes()};
 
 function nrm(t){return String(t).toLowerCase().replace(/[\u2019\u2018']/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
+function tSearch(){var q=nrm($("tq").value),box=$("tr");if(!q){box.style.display="none";return}
+ var r=D.filter(function(m){return nrm(m.t).indexOf(q)>=0}).sort(function(a,b){return b.pop-a.pop}).slice(0,8);
+ box.innerHTML=r.length?r.map(function(m){return'<button data-id="'+m.id+'">'+esc(m.t)+'<small>'+m.y+' · '+(m.sv.length?svName(m)||SV[m.sv[0]][0]:nosv(m))+'</small></button>'}).join(""):'<button disabled>No matches</button>';box.style.display="block"}
+$("tq").oninput=tSearch;$("tq").onfocus=tSearch;
+$("tr").onclick=function(e){var b=e.target.closest("button[data-id]");if(!b)return;$("tr").style.display="none";openM(+b.dataset.id)};
+document.addEventListener("click",function(e){if(!e.target.closest(".tsw"))$("tr").style.display="none"});
 function drawGrid(){
  var q=nrm($("q").value),g=$("genre").value,s=$("sort").value;
  var l=D.filter(function(m){return(q?nrm(m.t).indexOf(q)>=0:okG(m))&&(!g||m.g.indexOf(g)>=0)&&(!S.showWL||WL.indexOf(m.id)>=0)});

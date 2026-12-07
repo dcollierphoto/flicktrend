@@ -163,10 +163,7 @@ def safe(mid):
 with ThreadPoolExecutor(12) as ex:
     out = [m for m in ex.map(safe, allids) if m]
 for m in out:
-    m["c"] = [c for c in m["c"] if c not in pname or pname[c] in m["dir"] or pname[c] in m["cast"][:8]]
-for c in [c for c in pname if sum(1 for m in out if c in m["c"]) < 6]:
-    colls_out[:] = [x for x in colls_out if x["id"] != c]
-    for m in out: m["c"] = [k for k in m["c"] if k != c]
+    m["pp"] = [pname[c] for c in m["c"] if c in pname and pname[c] not in m["dir"] and pname[c] not in m["cast"]]
 out.sort(key=lambda m: -m["pop"])
 json.dump({"updated": datetime.datetime.now().isoformat(timespec="minutes"), "collections": colls_out, "movies": out},
           open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json"), "w"))

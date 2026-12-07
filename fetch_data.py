@@ -2,7 +2,7 @@
 # and a set of themed collections from TMDB. Reads the token from the TMDB_TOKEN environment variable.
 import os, re, json, urllib.request, urllib.parse, datetime
 from concurrent.futures import ThreadPoolExecutor
-T = os.environ["TMDB_TOKEN"]
+T = "".join(os.environ["TMDB_TOKEN"].split())
 H = {"Authorization": "Bearer " + T, "accept": "application/json"}
 import time
 def get(path):

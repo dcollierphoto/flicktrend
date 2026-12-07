@@ -164,6 +164,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .rqb.l.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .rqb.u.on{background:var(--up);border-color:var(--up);color:#06210f}
 .rqb.d.on{background:#6b6b82;border-color:#6b6b82;color:#fff}
+
 .one{flex:1;overflow-y:auto;padding:18px 14px;width:100%;max-width:900px;margin:0 auto}
 .onec{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:26px;align-items:start}
 .onec .poster{aspect-ratio:2/3;width:100%}
@@ -178,6 +179,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .onav{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
 .keys{color:var(--mut);font-size:12.5px;margin-top:14px}
 @media(max-width:700px){.onec{grid-template-columns:1fr}.onec .poster{max-width:220px}.onec h2{font-size:24px}}
+
+.pw{position:relative}.obm{display:none}
+@media(max-width:700px){
+.one{padding:8px 12px;touch-action:none;overflow:hidden}
+.onec{display:flex;flex-direction:column;align-items:center;gap:8px}
+.onec .pw{height:calc(100dvh - 440px);min-height:180px;aspect-ratio:2/3;max-width:100%}
+.onec .pw .poster{max-width:none;width:100%;height:100%}
+.obm{display:flex;justify-content:space-between;position:absolute;left:10px;right:10px;bottom:10px;z-index:3}
+.obm button{width:52px;height:52px;border-radius:50%;background:#000b;border:1px solid #fff4;font-size:24px;display:flex;align-items:center;justify-content:center}
+.obm .l.on{background:var(--acc);border-color:var(--acc)}.obm .u.on{background:var(--up);border-color:var(--up)}.obm .d.on{background:#6b6b82;border-color:#6b6b82}
+.onec>div:last-child{width:100%;text-align:center}
+.onec .dots{justify-content:center}.onec h2{font-size:20px;margin:0}.onec .meta{font-size:12px;margin:2px 0}.onec>div:last-child>.tag,.onec .lbl,.onec p,.keys,.ob button:not(.w){display:none}
+.ob{margin-top:4px;display:block}.ob .w{padding:9px;width:100%;font-size:14px}.ob .w small{display:none}.onav .btn{padding:8px 12px;font-size:13px}.onav{margin-top:6px;justify-content:center}
+}
 .rth{padding:14px max(14px,calc((100% - 1000px)/2));border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .rth b{font-size:18px}.rth span{color:var(--mut);font-size:13px}
 .rth input{flex:1;min-width:140px;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px}
@@ -362,7 +377,7 @@ function rtList(){var q=$("rtq").value.toLowerCase().trim();RL=D.filter(function
 function oneDraw(){
  var m=RL[RI];if(!m){$("one").innerHTML='<div class="empty">No movies found.</div>';return}
  var r=RATE[m.id]||0,w=WL.indexOf(m.id)>=0;
- $("one").innerHTML='<div class="onec">'+poster(m)+'<div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="d'+(r===-1?" on":"")+'" data-k="n">👎 Not for me<small>press ↓</small></button><button class="l'+(r===2?" on":"")+'" data-k="l">♥ Love it<small>press ↑</small></button><button class="u'+(r===1?" on":"")+'" data-k="u">👍 Like it<small>press Enter</small></button><button class="w'+(w?" on":"")+'" data-k="w">'+(w?"On my list ✓":"+ Want to see")+'<small>press Space</small></button></div><div class="onav"><button class="btn" data-k="b">← Back</button><button class="btn pri" data-k="s">Next, no opinion →</button><a class="btn" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="keys">Keys: ↑ love · Enter like · ↓ not for me · Space want to see · → next · ← back · T trailer</div></div></div>';
+ $("one").innerHTML='<div class="onec"><div class="pw">'+poster(m)+'<div class="obm"><button class="d'+(r===-1?" on":"")+'" data-k="n" aria-label="Not for me">👎</button><button class="l'+(r===2?" on":"")+'" data-k="l" aria-label="Love it">♥</button><button class="u'+(r===1?" on":"")+'" data-k="u" aria-label="Like it">👍</button></div></div><div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="d'+(r===-1?" on":"")+'" data-k="n">👎 Not for me<small>press ↓</small></button><button class="l'+(r===2?" on":"")+'" data-k="l">♥ Love it<small>press ↑</small></button><button class="u'+(r===1?" on":"")+'" data-k="u">👍 Like it<small>press Enter</small></button><button class="w'+(w?" on":"")+'" data-k="w">'+(w?"On my list ✓":"+ Want to see")+'<small>press Space</small></button></div><div class="onav"><button class="btn" data-k="b">← Back</button><button class="btn pri" data-k="s">Next, no opinion →</button><a class="btn" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="keys">Phone: swipe up love, down not for me, left or right skip. Keys: ↑ love · Enter like · ↓ not for me · Space want to see · → next · ← back · T trailer</div></div></div>';
  var t=$("oneT");if(t&&CAN_EMBED&&m.yt)t.onclick=function(e){e.preventDefault();openM(m.id,true)}}
 function oneAct(k){
  var m=RL[RI];if(!m)return;
@@ -372,6 +387,9 @@ function oneAct(k){
  else if(k==="b"){RI=Math.max(RI-1,0);oneDraw()}
  else if(k==="t"){var a=$("oneT");if(a)a.click()}}
 $("one").onclick=function(e){var b=e.target.closest("button[data-k]");if(b){b.blur();oneAct(b.dataset.k)}};
+var TX=0,TY=0;$("one").addEventListener("touchstart",function(e){var t=e.touches[0];TX=t.clientX;TY=t.clientY},{passive:true});
+$("one").addEventListener("touchend",function(e){if(e.target.closest("button,a"))return;var t=e.changedTouches[0],dx=t.clientX-TX,dy=t.clientY-TY;if(Math.max(Math.abs(dx),Math.abs(dy))<45)return;
+ if(Math.abs(dx)>Math.abs(dy))oneAct(dx<0?"s":"b");else oneAct(dy<0?"l":"n")},{passive:true});
 $("rtMode").onclick=function(e){var b=e.target.closest("button");if(!b)return;b.blur();RMODE=b.dataset.m;[].forEach.call($("rtMode").children,function(x){x.classList.toggle("on",x===b)});rtList()};
 function rtMore(){var n=RL.slice(RSHOWN,RSHOWN+40);RSHOWN+=n.length;$("rtg").insertAdjacentHTML("beforeend",n.map(rcard).join(""));rtInfo()}
 function rtInfo(){var l=0,u=0,d=0;for(var k in RATE){if(RATE[k]===2)l++;else if(RATE[k]===1)u++;else d++}$("rtInfo").textContent=l+" loved, "+u+" liked, "+d+" not for me, "+WL.length+" want to see"}

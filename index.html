@@ -219,7 +219,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .ws{width:100%;margin-top:6px;padding:9px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:600}
 .ws.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
 </style>
-<div class="fav" id="rt"><div class="rth"><b>Mark your favorites</b><span id="rtInfo"></span><div class="seg" id="rtMode"><button class="on" data-m="one">One at a time</button><button data-m="grid">Grid</button></div><input id="rtq" placeholder="Find a movie you love" aria-label="Find a movie"><button class="chip" id="rtX">Done</button></div><div class="one" id="one"></div><div class="rtg" id="rtg" style="display:none"></div></div>
+<div class="fav" id="rt"><div class="rth"><b>Mark your favorites</b><span id="rtInfo"></span><div class="seg" id="rtMode"><button class="on" data-m="one">One at a time</button><button data-m="grid">Grid</button></div><input id="rtq" placeholder="Find a movie you love" aria-label="Find a movie"><button class="chip" id="syncBtn" style="display:none">Back up / use on my phone</button><button class="chip" id="rtX">Done</button></div><div class="one" id="one"></div><div class="rtg" id="rtg" style="display:none"></div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -262,7 +262,7 @@ function moods(m){var o=[],g=m.g.join(",");
 
 var WL=[];try{WL=JSON.parse(localStorage.getItem("ft_wl")||"[]")}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-function saveWL(){try{localStorage.setItem("ft_wl",JSON.stringify(WL))}catch(e){}$("wlN").textContent=WL.length}
+function saveWL(){try{localStorage.setItem("ft_wl",JSON.stringify(WL))}catch(e){}$("wlN").textContent=WL.length;if(SYNC_OK&&D&&D.length)syncPush()}
 function saveSel(){try{localStorage.setItem("ft_sel",JSON.stringify({sel:S.sel,th:S.theaters}))}catch(e){}}
 
 var MOODS=[["laugh","Laugh"],["thrill","Thrill"],["think","Think"],["cry","Feel"],["wow","Wow"]];
@@ -369,9 +369,27 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeM()});
 
 
 var RATE={};try{RATE=JSON.parse(localStorage.getItem("ft_rate")||"{}");if(localStorage.getItem("ft_rate_v")!=="2"){for(var k0 in RATE)if(RATE[k0]===1)RATE[k0]=2;localStorage.setItem("ft_rate",JSON.stringify(RATE));localStorage.setItem("ft_rate_v","2")}}catch(e){}
+
+var SYNC_URL="",SYNC_OK=false,SYNC_T=0,SID="";
+function syncId(){var a="abcdefghijklmnopqrstuvwxyz0123456789",o="",r=new Uint8Array(24);crypto.getRandomValues(r);for(var i=0;i<24;i++)o+=a[r[i]%36];return o}
+function syncPull(){return new Promise(function(done){
+ if(!SYNC_URL)return done();
+ var adopted=false;
+ try{var q=new URLSearchParams(location.search).get("sync");if(q&&/^[A-Za-z0-9]{20,64}$/.test(q)){localStorage.setItem("ft_sid",q);adopted=true;history.replaceState(null,"",location.pathname)}
+  SID=localStorage.getItem("ft_sid");if(!SID){SID=syncId();localStorage.setItem("ft_sid",SID)}}catch(e){return done()}
+ fetch(SYNC_URL+"/s/ft"+SID).then(function(r){return r.ok?r.json():null}).then(function(j){
+  var lts=+localStorage.getItem("ft_ts")||0;
+  if(j&&j.rate){
+   if(adopted){var r2=Object.assign({},RATE,j.rate);RATE=r2;var w2=WL.slice();(j.wl||[]).forEach(function(x){if(w2.indexOf(x)<0)w2.push(x)});WL=w2;localStorage.setItem("ft_rate",JSON.stringify(RATE));localStorage.setItem("ft_wl",JSON.stringify(WL));localStorage.setItem("ft_ts",String(Date.now()));SYNC_OK=true;syncPush()}
+   else if(j.ts>lts){RATE=j.rate;WL=j.wl||[];localStorage.setItem("ft_rate",JSON.stringify(RATE));localStorage.setItem("ft_wl",JSON.stringify(WL));localStorage.setItem("ft_ts",String(j.ts));SYNC_OK=true}
+   else{SYNC_OK=true;if(lts>j.ts)syncPush()}
+  }else{SYNC_OK=true;if(Object.keys(RATE).length||WL.length)syncPush()}
+  done()}).catch(function(){done()})})}
+function syncPush(){if(!SYNC_URL||!SYNC_OK)return;try{localStorage.setItem("ft_ts",String(Date.now()))}catch(e){}clearTimeout(SYNC_T);SYNC_T=setTimeout(function(){fetch(SYNC_URL+"/s/ft"+SID,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({rate:RATE,wl:WL,ts:+localStorage.getItem("ft_ts")||Date.now()})}).catch(function(){})},1500)}
+function syncLink(){return location.origin+location.pathname+"?sync="+SID}
 var TASTE={g:{},d:{}};
 function recompute(){TASTE={g:{},d:{}};var ids=Object.keys(RATE).concat(WL.filter(function(x){return RATE[x]===undefined}).map(String));ids.forEach(function(id){var m=byId(+id);if(!m)return;var w=RATE[id]!==undefined?RATE[id]*2:1;m.g.forEach(function(g){TASTE.g[g]=(TASTE.g[g]||0)+w});var d=Math.floor(m.y/10)*10;TASTE.d[d]=(TASTE.d[d]||0)+w})}
-function saveRate(){try{localStorage.setItem("ft_rate",JSON.stringify(RATE))}catch(e){}recompute()}
+function saveRate(){try{localStorage.setItem("ft_rate",JSON.stringify(RATE))}catch(e){}recompute();syncPush()}
 function tscore(m){if(RATE[m.id]===-1)return-999;var s=RATE[m.id]===2?5:RATE[m.id]===1?2:0;m.g.forEach(function(g){s+=TASTE.g[g]||0});s+=(TASTE.d[Math.floor(m.y/10)*10]||0)*.7;return s+m.va*.3+Math.log(m.pop+1)*.15+Math.random()*1.5}
 document.addEventListener("click",function(e){var b=e.target.closest(".rqb");if(!b)return;e.stopPropagation();e.preventDefault();
  var id=+b.dataset.id,v=+b.dataset.r;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;saveRate();
@@ -407,6 +425,8 @@ $("rtg").onscroll=function(){var g=$("rtg");if(g.scrollTop+g.clientHeight>g.scro
 $("rtg").onclick=function(e){var w=e.target.closest("button[data-w]");if(w){var c2=w.closest(".rc"),id2=+c2.dataset.id,i2=WL.indexOf(id2);if(i2>=0)WL.splice(i2,1);else WL.push(id2);saveWL();recompute();c2.outerHTML=rcard(byId(id2));rtInfo();return}var b=e.target.closest("button[data-r]");if(!b)return;var c=b.closest(".rc"),id=c.dataset.id,v=+b.dataset.r;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;saveRate();c.outerHTML=rcard(byId(+id));rtInfo()};
 $("rtq").oninput=rtList;
 $("rtBtn").onclick=function(){$("rt").classList.add("open");rtList()};
+$("syncBtn").onclick=function(){var l=syncLink();var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:#000b;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px";d.innerHTML='<div style="background:#16161f;border:1px solid #333;border-radius:16px;padding:22px;max-width:460px;width:100%"><b style="font-size:18px">Your choices are backed up automatically.</b><p style="color:#bbb;margin:10px 0">To use them on another phone or computer, open this link there once. It is private, so keep it to yourself.</p><input readonly style="width:100%;padding:10px;border-radius:10px;border:1px solid #333;background:#0d0d14;color:#fff" value="'+l+'"><div style="display:flex;gap:10px;margin-top:14px"><button class="chip on" id="sCp">Copy link</button><button class="chip" id="sCl">Close</button></div></div>';document.body.appendChild(d);var inp=d.querySelector("input");inp.onclick=function(){inp.select()};d.querySelector("#sCl").onclick=function(){d.remove()};d.querySelector("#sCp").onclick=function(){inp.select();try{navigator.clipboard.writeText(l)}catch(e){document.execCommand("copy")}this.textContent="Copied"}};
+if(SYNC_URL)$("syncBtn").style.display="";
 $("rtX").onclick=function(){$("rt").classList.remove("open");decide()};
 document.addEventListener("keydown",function(e){
  if(!$("rt").classList.contains("open")||$("modal").classList.contains("open")||RMODE!=="one")return;
@@ -415,7 +435,7 @@ document.addEventListener("keydown",function(e){
  if(map[k]){e.preventDefault();oneAct(map[k])}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("rt").classList.contains("open")&&!$("modal").classList.contains("open")){$("rtX").click()}});
 
-fetch("data.json").then(function(r){return r.json()}).then(function(j){
+syncPull().then(function(){return fetch("data.json")}).then(function(r){return r.json()}).then(function(j){
  D=j.movies;COLLS=j.collections||[];recompute();
  var cnt={};D.forEach(function(m){m.sv.forEach(function(c){cnt[c]=(cnt[c]||0)+1})});
  CODES=Object.keys(SV).filter(function(c){return(cnt[c]||0)>=10});

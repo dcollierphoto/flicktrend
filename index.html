@@ -171,6 +171,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .rb button{flex:1;padding:7px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:17px}
 .rb .l.on{background:var(--up);border-color:var(--up)}.rb .d.on{background:var(--dn);border-color:var(--dn)}
 .rc.hated .poster{opacity:.35}
+.ws{width:100%;margin-top:6px;padding:9px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.ws.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
 </style>
 <div class="fav" id="rt"><div class="rth"><b>Mark your favorites</b><span id="rtInfo"></span><input id="rtq" placeholder="Find a movie you love" aria-label="Find a movie"><button class="chip" id="rtX">Done</button></div><div class="rtg" id="rtg"></div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
@@ -319,16 +321,16 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeM()});
 
 var RATE={};try{RATE=JSON.parse(localStorage.getItem("ft_rate")||"{}")}catch(e){}
 var TASTE={g:{},d:{}};
-function recompute(){TASTE={g:{},d:{}};Object.keys(RATE).forEach(function(id){var m=byId(+id);if(!m)return;var w=RATE[id]*2;m.g.forEach(function(g){TASTE.g[g]=(TASTE.g[g]||0)+w});var d=Math.floor(m.y/10)*10;TASTE.d[d]=(TASTE.d[d]||0)+w})}
+function recompute(){TASTE={g:{},d:{}};var ids=Object.keys(RATE).concat(WL.filter(function(x){return RATE[x]===undefined}).map(String));ids.forEach(function(id){var m=byId(+id);if(!m)return;var w=RATE[id]!==undefined?RATE[id]*2:1;m.g.forEach(function(g){TASTE.g[g]=(TASTE.g[g]||0)+w});var d=Math.floor(m.y/10)*10;TASTE.d[d]=(TASTE.d[d]||0)+w})}
 function saveRate(){try{localStorage.setItem("ft_rate",JSON.stringify(RATE))}catch(e){}recompute()}
 function tscore(m){if(RATE[m.id]===-1)return-999;var s=RATE[m.id]===1?3:0;m.g.forEach(function(g){s+=TASTE.g[g]||0});s+=(TASTE.d[Math.floor(m.y/10)*10]||0)*.7;return s+m.va*.3+Math.log(m.pop+1)*.15+Math.random()*1.5}
 var RL=[],RSHOWN=0;
-function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small></div><div class="rb"><button class="l'+(r===1?" on":"")+'" data-r="1" aria-label="Love it">♥</button><button class="d'+(r===-1?" on":"")+'" data-r="-1" aria-label="Not for me">👎</button></div></div>'}
+function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small></div><div class="rb"><button class="l'+(r===1?" on":"")+'" data-r="1" aria-label="Love it">♥</button><button class="d'+(r===-1?" on":"")+'" data-r="-1" aria-label="Not for me">👎</button></div><button class="ws'+(WL.indexOf(m.id)>=0?" on":"")+'" data-w="1">'+(WL.indexOf(m.id)>=0?"On my want-to-see list ✓":"+ Want to see")+'</button></div>'}
 function rtList(){var q=$("rtq").value.toLowerCase().trim();RL=D.filter(function(m){return m.poster&&(!q||m.t.toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return b.pop-a.pop});RSHOWN=0;$("rtg").innerHTML="";rtMore()}
 function rtMore(){var n=RL.slice(RSHOWN,RSHOWN+40);RSHOWN+=n.length;$("rtg").insertAdjacentHTML("beforeend",n.map(rcard).join(""));rtInfo()}
-function rtInfo(){var l=0,d=0;for(var k in RATE){if(RATE[k]===1)l++;else d++}$("rtInfo").textContent=l+" loved, "+d+" not for me"}
+function rtInfo(){var l=0,d=0;for(var k in RATE){if(RATE[k]===1)l++;else d++}$("rtInfo").textContent=l+" loved, "+d+" not for me, "+WL.length+" want to see"}
 $("rtg").onscroll=function(){var g=$("rtg");if(g.scrollTop+g.clientHeight>g.scrollHeight-600&&RSHOWN<RL.length)rtMore()};
-$("rtg").onclick=function(e){var b=e.target.closest("button[data-r]");if(!b)return;var c=b.closest(".rc"),id=c.dataset.id,v=+b.dataset.r;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;saveRate();c.outerHTML=rcard(byId(+id));rtInfo()};
+$("rtg").onclick=function(e){var w=e.target.closest("button[data-w]");if(w){var c2=w.closest(".rc"),id2=+c2.dataset.id,i2=WL.indexOf(id2);if(i2>=0)WL.splice(i2,1);else WL.push(id2);saveWL();recompute();c2.outerHTML=rcard(byId(id2));rtInfo();return}var b=e.target.closest("button[data-r]");if(!b)return;var c=b.closest(".rc"),id=c.dataset.id,v=+b.dataset.r;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;saveRate();c.outerHTML=rcard(byId(+id));rtInfo()};
 $("rtq").oninput=rtList;
 $("rtBtn").onclick=function(){$("rt").classList.add("open");rtList()};
 $("rtX").onclick=function(){$("rt").classList.remove("open");decide()};

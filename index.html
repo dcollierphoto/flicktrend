@@ -454,9 +454,9 @@ syncPull().then(function(){return fetch("data.json")}).then(function(r){return r
  var cnt={};D.forEach(function(m){m.sv.forEach(function(c){cnt[c]=(cnt[c]||0)+1})});
  CODES=Object.keys(SV).filter(function(c){return(cnt[c]||0)>=10});
  try{var s=JSON.parse(localStorage.getItem("ft_sel")||"null");if(s){S.sel=(s.sel||[]).filter(function(c){return CODES.indexOf(c)>=0});S.theaters=!!s.th}}catch(e){}
- var dt=new Date(j.updated);
+ var dt=new Date(/Z$|[+-]\d\d:?\d\d$/.test(j.updated)?j.updated:j.updated+"Z");
  $("date").textContent=dt.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
- $("note").textContent="Live movie data from TMDB, updated "+dt.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+". Refreshes when you run the update.";
+ $("note").textContent="Live movie data from TMDB, updated "+dt.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+". Refreshes automatically about every 6 hours.";
  
  var gs={};D.forEach(function(m){m.g.forEach(function(g){gs[g]=1})});
  $("genre").innerHTML='<option value="">All genres</option>'+Object.keys(gs).sort().map(function(g){return'<option>'+g+'</option>'}).join("");

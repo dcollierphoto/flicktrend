@@ -99,7 +99,7 @@ for nm, title, blurb in PEOPLE:
     except Exception as e:
         print("skip", nm, e)
 classics = []
-for lo, hi, vc, pg in ((1970,1979,700,8),(1980,1989,350,16),(1990,1999,350,16),(2000,2009,800,8)):
+for lo, hi, vc, pg in ((1960,1969,500,6),(1970,1979,400,12),(1980,1989,200,30),(1990,1999,200,30),(2000,2009,500,16),(2010,2019,1500,10)):
     for p in range(1, pg + 1):
         try:
             classics += [m["id"] for m in get("/discover/movie?primary_release_date.gte=%d-01-01&primary_release_date.lte=%d-12-31&vote_count.gte=%d&sort_by=popularity.desc&page=%d" % (lo, hi, vc, p) + B)["results"]]

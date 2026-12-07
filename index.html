@@ -261,6 +261,7 @@ function moods(m){var o=[],g=m.g.join(",");
  return o}
 
 var WL=[];try{WL=JSON.parse(localStorage.getItem("ft_wl")||"[]")}catch(e){}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 function saveWL(){try{localStorage.setItem("ft_wl",JSON.stringify(WL))}catch(e){}$("wlN").textContent=WL.length}
 function saveSel(){try{localStorage.setItem("ft_sel",JSON.stringify({sel:S.sel,th:S.theaters}))}catch(e){}}
 

@@ -99,14 +99,27 @@ for nm, title, blurb in PEOPLE:
     except Exception as e:
         print("skip", nm, e)
 classics = []
-for lo, hi in ((1970,1979),(1980,1989),(1990,1999),(2000,2009)):
-    for p in range(1, 6):
-        classics += [m["id"] for m in get("/discover/movie?primary_release_date.gte=%d-01-01&primary_release_date.lte=%d-12-31&vote_count.gte=1500&sort_by=popularity.desc&page=%d" % (lo, hi, p) + B)["results"]]
+for lo, hi, vc, pg in ((1970,1979,700,8),(1980,1989,350,16),(1990,1999,350,16),(2000,2009,800,8)):
+    for p in range(1, pg + 1):
+        try:
+            classics += [m["id"] for m in get("/discover/movie?primary_release_date.gte=%d-01-01&primary_release_date.lte=%d-12-31&vote_count.gte=%d&sort_by=popularity.desc&page=%d" % (lo, hi, vc, p) + B)["results"]]
+        except Exception as e:
+            print("skip page", lo, p, e)
+MUST = ["Don't Tell Mom the Babysitter's Dead|1991","Uncle Buck|1989","Adventures in Babysitting|1987","Parenthood|1989","Big Business|1988","Dutch|1991","Home Alone|1990","Weekend at Bernie's|1989","Ferris Bueller's Day Off|1986","Better Off Dead|1985","Can't Buy Me Love|1987","Pretty in Pink|1986","The Breakfast Club|1985","Sixteen Candles|1984","Planes, Trains and Automobiles|1987","National Lampoon's Vacation|1983","Caddyshack|1980","Stripes|1981","Ghostbusters|1984","Groundhog Day|1993","City Slickers|1991","Wayne's World|1992","Dazed and Confused|1993","Clueless|1995","Mrs. Doubtfire|1993","Sister Act|1992","Hot Shots!|1991","Naked Gun|1988","Airplane!|1980","Spaceballs|1987","Three Amigos|1986","The Goonies|1985","Gremlins|1984","Stand by Me|1986","Teen Wolf|1985","Mannequin|1987","Overboard|1987","Twins|1988","Kindergarten Cop|1990","Problem Child|1990","Look Who's Talking|1989","Honey, I Shrunk the Kids|1989"]
+must_ids = []
+for ent in MUST:
+    t, y = ent.split("|")
+    try:
+        r = get("/search/movie?query=%s&year=%s&language=en-US" % (urllib.parse.quote(t), y))["results"]
+        if r: must_ids.append(r[0]["id"])
+        else: print("not found", t)
+    except Exception as e:
+        print("skip must", t, e)
 
 inc = {}
 for cid, l in coll_ids.items():
     for m in l: inc.setdefault(m, []).append(cid)
-allids = list(dict.fromkeys(day[:20] + list(catalog) + classics + [m for l in coll_ids.values() for m in l]))
+allids = list(dict.fromkeys(day[:20] + list(catalog) + classics + must_ids + [m for l in coll_ids.values() for m in l]))
 
 def build(mid):
     d = get("/movie/%d?language=en-US&append_to_response=videos,watch/providers" % mid)

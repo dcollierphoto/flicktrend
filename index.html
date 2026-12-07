@@ -29,6 +29,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
 <style>
 .hero{background:radial-gradient(900px 300px at 20% 0,#3a1530 0,transparent 70%),radial-gradient(700px 300px at 90% 100%,#1d2a55 0,transparent 70%),var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:center}
+.h1row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.h1row .chip{flex:none;white-space:nowrap;margin-top:4px}
 .hero h1{font-size:34px;letter-spacing:-.03em;line-height:1.1;margin-bottom:8px}
 .hero p{color:var(--mut);margin-bottom:16px}
 .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 0 8px}
@@ -55,7 +57,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 <div class="wrap">
  <section class="hero">
   <div>
-   <h1>What are we watching tonight?</h1>
+   <div class="h1row"><h1>What are we watching tonight?</h1><button class="chip on" id="rtBtn">Mark favorites</button></div>
    <p>Mix and match anything you feel like. Then hit decide.</p>
    <div class="lbl">Mood</div>
    <div class="chips" id="moods"></div>
@@ -128,7 +130,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
    <input id="q" placeholder="Search movies" aria-label="Search movies">
    <select id="genre" aria-label="Genre"></select>
    <select id="sort" aria-label="Sort"><option value="pop">Most popular</option><option value="d">Rising fast</option><option value="va">Top rated</option><option value="y">Newest</option><option value="rt">Shortest</option></select>
-   <button class="chip on" id="rtBtn">Mark favorites</button>
    <button class="chip" id="wlBtn">Watchlist (<span id="wlN">0</span>)</button>
   </div>
   <div class="grid" id="grid"></div>

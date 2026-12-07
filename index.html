@@ -348,7 +348,7 @@ function rtList(){var q=$("rtq").value.toLowerCase().trim();RL=D.filter(function
 function oneDraw(){
  var m=RL[RI];if(!m){$("one").innerHTML='<div class="empty">No movies found.</div>';return}
  var r=RATE[m.id]||0,w=WL.indexOf(m.id)>=0;
- $("one").innerHTML='<div class="onec">'+poster(m)+'<div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="l'+(r===1?" on":"")+'" data-k="l">♥ Love it<small>press L</small></button><button class="d'+(r===-1?" on":"")+'" data-k="n">👎 Not for me<small>press N</small></button><button class="w'+(w?" on":"")+'" data-k="w">'+(w?"On my list ✓":"+ Want to see")+'<small>press W</small></button></div><div class="onav"><button class="btn" data-k="b">← Back</button><button class="btn pri" data-k="s">Skip, no opinion →</button><a class="btn" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="keys">Keys: L love · N not for me · W want to see · Space or → skip · ← back · T trailer</div></div></div>';
+ $("one").innerHTML='<div class="onec">'+poster(m)+'<div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="l'+(r===1?" on":"")+'" data-k="l">♥ Love it<small>press ↑</small></button><button class="d'+(r===-1?" on":"")+'" data-k="n">👎 Not for me<small>press ↓</small></button><button class="w'+(w?" on":"")+'" data-k="w">'+(w?"On my list ✓":"+ Want to see")+'<small>press Space</small></button></div><div class="onav"><button class="btn" data-k="b">← Back</button><button class="btn pri" data-k="s">Next, no opinion →</button><a class="btn" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="keys">Keys: ↑ love · ↓ not for me · Space want to see · → next · ← back · T trailer</div></div></div>';
  var t=$("oneT");if(t&&CAN_EMBED&&m.yt)t.onclick=function(e){e.preventDefault();openM(m.id,true)}}
 function oneAct(k){
  var m=RL[RI];if(!m)return;
@@ -369,7 +369,7 @@ $("rtX").onclick=function(){$("rt").classList.remove("open");decide()};
 document.addEventListener("keydown",function(e){
  if(!$("rt").classList.contains("open")||$("modal").classList.contains("open")||RMODE!=="one")return;
  if(document.activeElement&&document.activeElement.tagName==="INPUT")return;
- var k=e.key.toLowerCase(),map={l:"l",n:"n",w:"w",t:"t"," ":"s",arrowright:"s",arrowleft:"b"};
+ var k=e.key.toLowerCase(),map={l:"l",n:"n",w:"w",t:"t"," ":"w",arrowup:"l",arrowdown:"n",arrowright:"s",arrowleft:"b"};
  if(map[k]){e.preventDefault();oneAct(map[k])}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("rt").classList.contains("open")&&!$("modal").classList.contains("open")){$("rtX").click()}});
 

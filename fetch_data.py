@@ -122,12 +122,26 @@ for cid, l in coll_ids.items():
 allids = list(dict.fromkeys(day[:20] + list(catalog) + classics + must_ids + [m for l in coll_ids.values() for m in l]))
 
 def build(mid):
-    d = get("/movie/%d?language=en-US&append_to_response=videos,watch/providers" % mid)
+    d = get("/movie/%d?language=en-US&append_to_response=videos,watch/providers,credits,release_dates" % mid)
     prov = d.get("watch/providers", {}).get("results", {}).get("US", {})
     svs = []
     for p in prov.get("flatrate", []) + prov.get("free", []) + prov.get("ads", []):
         c = PROV.get(p["provider_id"])
         if c and c not in svs: svs.append(c)
+    known = set(PROV)
+    ot, rb = [], []
+    for p in prov.get("flatrate", []) + prov.get("free", []) + prov.get("ads", []):
+        if p["provider_id"] not in known and p["provider_name"] not in ot: ot.append(p["provider_name"])
+    for p in prov.get("rent", []) + prov.get("buy", []):
+        if p["provider_name"] not in rb: rb.append(p["provider_name"])
+    cr = ""
+    for r in d.get("release_dates", {}).get("results", []):
+        if r.get("iso_3166_1") == "US":
+            for x in r.get("release_dates", []):
+                if x.get("certification"): cr = x["certification"]; break
+    cred = d.get("credits", {})
+    dr = [c["name"] for c in cred.get("crew", []) if c.get("job") == "Director"][:2]
+    cast = [c["name"] for c in cred.get("cast", [])][:6]
     vids = [v for v in d.get("videos", {}).get("results", []) if v["site"] == "YouTube" and v["type"] == "Trailer"]
     vids.sort(key=lambda v: (not v.get("official", False), v["published_at"]))
     return {
@@ -137,7 +151,8 @@ def build(mid):
         "rank": drank.get(mid, 0), "wk": wrank.get(mid, 0),
         "pop": round(d.get("popularity", 0)), "va": round(d.get("vote_average", 0), 1),
         "syn": d.get("overview", ""), "yt": vids[0]["key"] if vids else "",
-        "poster": d.get("poster_path") or ""
+        "poster": d.get("poster_path") or "",
+        "ot": ot[:6], "rb": rb[:9], "cr": cr, "dir": dr, "cast": cast
     }
 def safe(mid):
     try: return build(mid)

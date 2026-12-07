@@ -195,6 +195,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .keys{color:var(--mut);font-size:12.5px;margin-top:14px}
 @media(max-width:700px){.onec{grid-template-columns:1fr}.onec .poster{max-width:220px}.onec h2{font-size:24px}}
 
+.inf{margin:8px 0;color:#ddd;font-size:14px}.inf b{color:var(--mut);font-weight:600;margin-right:6px;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
 .pw{position:relative}.obm{display:none}
 @media(max-width:700px){
 .one{padding:8px 12px;touch-action:none;overflow:hidden}
@@ -257,7 +258,7 @@ function why(m){
  if(n&&m.sr&&m.sr[S.sel.length?m.sv.filter(function(x){return S.sel.indexOf(x)>=0})[0]:m.sv[0]]<=5)return"A top 5 movie on "+n+" right now.";
  if(m.rt&&m.rt<=100&&n)return"Short enough to finish tonight, and it's on "+n+".";
  if(n)return"Popular on "+n+" right now.";
- return"Not streaming yet. Watch the trailer and save it for later."}
+ return m.rb&&m.rb.length?"Not on a subscription service right now, but you can rent or buy it.":"Not streaming yet. Watch the trailer and save it for later."}
 function moods(m){var o=[],g=m.g.join(",");
  if(/Comedy/.test(g))o.push("laugh");
  if(/Horror|Thriller|Mystery|Crime/.test(g))o.push("thrill");
@@ -370,7 +371,7 @@ $("grid").onclick=function(e){var b=e.target.closest(".tile");if(b)openM(+b.data
 function byId(id){return D.filter(function(m){return m.id===id})[0]}
 function openM(id,play){
  var m=byId(id),saved=WL.indexOf(id)>=0;
- $("sheet").innerHTML='<button class="x" id="cl" aria-label="Close">×</button>'+poster(m)+'<div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="pills">'+(m.sv.length?m.sv.map(function(s){return'<span class="pill" style="background:'+SV[s][1]+'">'+SV[s][0]+'</span>'}).join(""):'<span class="pill">'+nosv(m)+'</span>')+'</div>'+(play&&m.yt?'<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+m.yt+'?autoplay=1&rel=0" title="'+esc(m.t)+' trailer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>':'')+'<p>'+esc(m.syn||"No description yet.")+'</p><p style="color:var(--acc2);font-weight:600">'+why(m)+'</p><div class="btnrow"><a class="btn pri" id="mtb" target="_blank" rel="noopener" href="'+trailer(m)+'">'+(play?"Open on YouTube":"Watch trailer")+'</a>'+rqText(m)+'<button class="btn" id="sv">'+(saved?"Saved ✓":"Save for later")+'</button></div></div>';
+ $("sheet").innerHTML='<button class="x" id="cl" aria-label="Close">×</button>'+poster(m)+'<div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="pills">'+(m.sv.length?m.sv.map(function(s){return'<span class="pill" style="background:'+SV[s][1]+'">'+SV[s][0]+'</span>'}).join(""):'<span class="pill">'+nosv(m)+'</span>')+'</div>'+(m.ot&&m.ot.length?'<div class="inf"><b>Also on</b> '+esc(m.ot.join(", "))+'</div>':'')+(m.rb&&m.rb.length?'<div class="inf"><b>Rent or buy</b> '+esc(m.rb.join(", "))+'</div>':'')+(m.dir&&m.dir.length?'<div class="inf"><b>Director</b> '+esc(m.dir.join(", "))+'</div>':'')+(m.cast&&m.cast.length?'<div class="inf"><b>Cast</b> '+esc(m.cast.join(", "))+'</div>':'')+(play&&m.yt?'<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+m.yt+'?autoplay=1&rel=0" title="'+esc(m.t)+' trailer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>':'')+'<p>'+esc(m.syn||"No description yet.")+'</p><p style="color:var(--acc2);font-weight:600">'+why(m)+'</p><div class="btnrow"><a class="btn pri" id="mtb" target="_blank" rel="noopener" href="'+trailer(m)+'">'+(play?"Open on YouTube":"Watch trailer")+'</a>'+rqText(m)+'<button class="btn" id="sv">'+(saved?"Saved ✓":"Save for later")+'</button></div></div>';
  $("modal").classList.add("open");
  $("cl").onclick=closeM;
  var mt=$("mtb");if(mt&&CAN_EMBED&&m.yt&&!play)mt.onclick=function(e){e.preventDefault();openM(id,true)};

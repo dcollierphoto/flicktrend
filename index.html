@@ -157,6 +157,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 <style>
 .fav{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:9}
 .fav.open{display:flex}
+.one{flex:1;overflow-y:auto;padding:18px 14px;width:100%;max-width:900px;margin:0 auto}
+.onec{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:26px;align-items:start}
+.onec .poster{aspect-ratio:2/3;width:100%}
+.onec h2{font-size:30px;letter-spacing:-.02em;margin-bottom:4px}
+.onec .meta{color:var(--mut);margin-bottom:8px}
+.onec p{color:#ddd;margin:12px 0}
+.ob{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.ob button{padding:14px 6px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:15px;font-weight:700}
+.ob button small{display:block;font-weight:500;color:var(--mut);font-size:12px;margin-top:2px}
+.ob .l.on{background:var(--up);border-color:var(--up);color:#06210f}.ob .d.on{background:var(--dn);border-color:var(--dn);color:#2a0606}.ob .w.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
+.ob .l.on small,.ob .d.on small,.ob .w.on small{color:inherit}
+.onav{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.keys{color:var(--mut);font-size:12.5px;margin-top:14px}
+@media(max-width:700px){.onec{grid-template-columns:1fr}.onec .poster{max-width:220px}.onec h2{font-size:24px}}
 .rth{padding:14px max(14px,calc((100% - 1000px)/2));border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .rth b{font-size:18px}.rth span{color:var(--mut);font-size:13px}
 .rth input{flex:1;min-width:140px;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px}
@@ -174,7 +188,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .ws{width:100%;margin-top:6px;padding:9px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:600}
 .ws.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
 </style>
-<div class="fav" id="rt"><div class="rth"><b>Mark your favorites</b><span id="rtInfo"></span><input id="rtq" placeholder="Find a movie you love" aria-label="Find a movie"><button class="chip" id="rtX">Done</button></div><div class="rtg" id="rtg"></div></div>
+<div class="fav" id="rt"><div class="rth"><b>Mark your favorites</b><span id="rtInfo"></span><div class="seg" id="rtMode"><button class="on" data-m="one">One at a time</button><button data-m="grid">Grid</button></div><input id="rtq" placeholder="Find a movie you love" aria-label="Find a movie"><button class="chip" id="rtX">Done</button></div><div class="one" id="one"></div><div class="rtg" id="rtg" style="display:none"></div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -327,7 +341,24 @@ function saveRate(){try{localStorage.setItem("ft_rate",JSON.stringify(RATE))}cat
 function tscore(m){if(RATE[m.id]===-1)return-999;var s=RATE[m.id]===1?3:0;m.g.forEach(function(g){s+=TASTE.g[g]||0});s+=(TASTE.d[Math.floor(m.y/10)*10]||0)*.7;return s+m.va*.3+Math.log(m.pop+1)*.15+Math.random()*1.5}
 var RL=[],RSHOWN=0;
 function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small>'+dots(m)+'</div><div class="rb"><button class="l'+(r===1?" on":"")+'" data-r="1" aria-label="Love it">♥</button><button class="d'+(r===-1?" on":"")+'" data-r="-1" aria-label="Not for me">👎</button></div><button class="ws'+(WL.indexOf(m.id)>=0?" on":"")+'" data-w="1">'+(WL.indexOf(m.id)>=0?"On my want-to-see list ✓":"+ Want to see")+'</button></div>'}
-function rtList(){var q=$("rtq").value.toLowerCase().trim();RL=D.filter(function(m){return m.poster&&(!q||m.t.toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return b.pop-a.pop});RSHOWN=0;$("rtg").innerHTML="";rtMore()}
+var RMODE="one",RI=0;
+function rtList(){var q=$("rtq").value.toLowerCase().trim();RL=D.filter(function(m){return m.poster&&(!q||m.t.toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return b.pop-a.pop});RSHOWN=0;RI=0;$("rtg").innerHTML="";
+ $("rtg").style.display=RMODE==="grid"?"grid":"none";$("one").style.display=RMODE==="one"?"block":"none";
+ if(RMODE==="grid")rtMore();else{oneDraw();rtInfo()}}
+function oneDraw(){
+ var m=RL[RI];if(!m){$("one").innerHTML='<div class="empty">No movies found.</div>';return}
+ var r=RATE[m.id]||0,w=WL.indexOf(m.id)>=0;
+ $("one").innerHTML='<div class="onec">'+poster(m)+'<div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="l'+(r===1?" on":"")+'" data-k="l">♥ Love it<small>press L</small></button><button class="d'+(r===-1?" on":"")+'" data-k="n">👎 Not for me<small>press N</small></button><button class="w'+(w?" on":"")+'" data-k="w">'+(w?"On my list ✓":"+ Want to see")+'<small>press W</small></button></div><div class="onav"><button class="btn" data-k="b">← Back</button><button class="btn pri" data-k="s">Skip, no opinion →</button><a class="btn" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="keys">Keys: L love · N not for me · W want to see · Space or → skip · ← back · T trailer</div></div></div>';
+ var t=$("oneT");if(t&&CAN_EMBED&&m.yt)t.onclick=function(e){e.preventDefault();openM(m.id,true)}}
+function oneAct(k){
+ var m=RL[RI];if(!m)return;
+ if(k==="l"||k==="n"){var v=k==="l"?1:-1;if(RATE[m.id]===v)delete RATE[m.id];else RATE[m.id]=v;saveRate();rtInfo();if(RATE[m.id]){RI=Math.min(RI+1,RL.length-1)}oneDraw()}
+ else if(k==="w"){var i=WL.indexOf(m.id);if(i>=0)WL.splice(i,1);else WL.push(m.id);saveWL();recompute();rtInfo();oneDraw()}
+ else if(k==="s"){RI=Math.min(RI+1,RL.length-1);oneDraw()}
+ else if(k==="b"){RI=Math.max(RI-1,0);oneDraw()}
+ else if(k==="t"){var a=$("oneT");if(a)a.click()}}
+$("one").onclick=function(e){var b=e.target.closest("button[data-k]");if(b){b.blur();oneAct(b.dataset.k)}};
+$("rtMode").onclick=function(e){var b=e.target.closest("button");if(!b)return;b.blur();RMODE=b.dataset.m;[].forEach.call($("rtMode").children,function(x){x.classList.toggle("on",x===b)});rtList()};
 function rtMore(){var n=RL.slice(RSHOWN,RSHOWN+40);RSHOWN+=n.length;$("rtg").insertAdjacentHTML("beforeend",n.map(rcard).join(""));rtInfo()}
 function rtInfo(){var l=0,d=0;for(var k in RATE){if(RATE[k]===1)l++;else d++}$("rtInfo").textContent=l+" loved, "+d+" not for me, "+WL.length+" want to see"}
 $("rtg").onscroll=function(){var g=$("rtg");if(g.scrollTop+g.clientHeight>g.scrollHeight-600&&RSHOWN<RL.length)rtMore()};
@@ -335,6 +366,11 @@ $("rtg").onclick=function(e){var w=e.target.closest("button[data-w]");if(w){var 
 $("rtq").oninput=rtList;
 $("rtBtn").onclick=function(){$("rt").classList.add("open");rtList()};
 $("rtX").onclick=function(){$("rt").classList.remove("open");decide()};
+document.addEventListener("keydown",function(e){
+ if(!$("rt").classList.contains("open")||$("modal").classList.contains("open")||RMODE!=="one")return;
+ if(document.activeElement&&document.activeElement.tagName==="INPUT")return;
+ var k=e.key.toLowerCase(),map={l:"l",n:"n",w:"w",t:"t"," ":"s",arrowright:"s",arrowleft:"b"};
+ if(map[k]){e.preventDefault();oneAct(map[k])}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("rt").classList.contains("open")&&!$("modal").classList.contains("open")){$("rtX").click()}});
 
 fetch("data.json").then(function(r){return r.json()}).then(function(j){

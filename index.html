@@ -159,10 +159,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .fav{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:9}
 .fav.open{display:flex}
 .alt,.tile{position:relative}
-.rq{position:absolute;right:6px;bottom:6px;display:flex;gap:5px;z-index:3}
+.rq{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:space-between;z-index:3}
 .rq .rqb{width:30px;height:30px;border-radius:50%;background:#000c;border:1px solid #fff3;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
-.rqb.l.on{background:var(--up);border-color:var(--up);color:#06210f}
-.rqb.d.on{background:var(--dn);border-color:var(--dn);color:#2a0606}
+.rqb.l.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.rqb.u.on{background:var(--up);border-color:var(--up);color:#06210f}
+.rqb.d.on{background:#6b6b82;border-color:#6b6b82;color:#fff}
 .one{flex:1;overflow-y:auto;padding:18px 14px;width:100%;max-width:900px;margin:0 auto}
 .onec{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:26px;align-items:start}
 .onec .poster{aspect-ratio:2/3;width:100%}
@@ -172,8 +173,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .ob{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
 .ob button{padding:14px 6px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:15px;font-weight:700}
 .ob button small{display:block;font-weight:500;color:var(--mut);font-size:12px;margin-top:2px}
-.ob .l.on{background:var(--up);border-color:var(--up);color:#06210f}.ob .d.on{background:var(--dn);border-color:var(--dn);color:#2a0606}.ob .w.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
-.ob .l.on small,.ob .d.on small,.ob .w.on small{color:inherit}
+.ob .l.on{background:var(--acc);border-color:var(--acc);color:#fff}.ob .u.on{background:var(--up);border-color:var(--up);color:#06210f}.ob .d.on{background:#6b6b82;border-color:#6b6b82;color:#fff}.ob .w{grid-column:1/-1}.ob .w.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
+.ob .l.on small,.ob .d.on small,.ob .u.on small,.ob .w.on small{color:inherit}
 .onav{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
 .keys{color:var(--mut);font-size:12.5px;margin-top:14px}
 @media(max-width:700px){.onec{grid-template-columns:1fr}.onec .poster{max-width:220px}.onec h2{font-size:24px}}
@@ -189,7 +190,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .rb button{padding:10px 0;font-size:19px}
 .rb{display:flex;gap:6px}
 .rb button{flex:1;padding:7px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:17px}
-.rb .l.on{background:var(--up);border-color:var(--up)}.rb .d.on{background:var(--dn);border-color:var(--dn)}
+.rb .l.on{background:var(--acc);border-color:var(--acc)}.rb .u.on{background:var(--up);border-color:var(--up)}.rb .d.on{background:#6b6b82;border-color:#6b6b82}
 .rc.hated .poster{opacity:.35}
 .ws{width:100%;margin-top:6px;padding:9px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:600}
 .ws.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
@@ -206,8 +207,8 @@ function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;
 function pu(m){return m.poster.indexOf('data:')===0?m.poster:'https://image.tmdb.org/t/p/w342'+m.poster}
 var CAN_EMBED=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
 function poster(m,q){var h=hue(m.t);return'<div class="poster" style="background:linear-gradient(160deg,hsl('+h+',60%,40%),hsl('+((h+50)%360)+',60%,15%))">'+(m.poster?'<img src="'+pu(m)+'" alt="'+esc(m.t)+' poster" loading="lazy">':'<div style="padding:10px;position:relative">'+esc(m.t)+'</div>')+(q?rq(m):'')+'</div>'}
-function rq(m){var r=RATE[m.id]||0;return'<span class="rq"><span class="rqb l'+(r===1?" on":"")+'" data-id="'+m.id+'" data-r="1" role="button" aria-label="Love it">♥</span><span class="rqb d'+(r===-1?" on":"")+'" data-id="'+m.id+'" data-r="-1" role="button" aria-label="Not for me">👎</span></span>'}
-function rqText(m){var r=RATE[m.id]||0;return'<button class="btn rqb l'+(r===1?" on":"")+'" data-id="'+m.id+'" data-r="1">♥ Love it</button><button class="btn rqb d'+(r===-1?" on":"")+'" data-id="'+m.id+'" data-r="-1">👎 Not for me</button>'}
+function rq(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<span class="rq"><span class="rqb d'+(r===-1?" on":"")+id+'" data-r="-1" role="button" aria-label="Not for me">👎</span><span class="rqb l'+(r===2?" on":"")+id+'" data-r="2" role="button" aria-label="Love it">♥</span><span class="rqb u'+(r===1?" on":"")+id+'" data-r="1" role="button" aria-label="Like it">👍</span></span>'}
+function rqText(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<button class="btn rqb d'+(r===-1?" on":"")+id+'" data-r="-1">👎 Not for me</button><button class="btn rqb l'+(r===2?" on":"")+id+'" data-r="2">♥ Love it</button><button class="btn rqb u'+(r===1?" on":"")+id+'" data-r="1">👍 Like it</button>'}
 function svSorted(m){return m.sv.slice().sort(function(a,b){return (S.sel.indexOf(b)>=0)-(S.sel.indexOf(a)>=0)})}
 function dots(m,all){var s=svSorted(m),n=all?s.length:3;return'<div class="dots">'+(s.length?s.slice(0,n).map(function(c){return'<span class="sb" style="background:'+SV[c][1]+'">'+SV[c][0]+'</span>'}).join("")+(s.length>n?'<span class="tag">+'+(s.length-n)+'</span>':''):'<span class="tag">'+nosv(m)+'</span>')+'</div>'}
 function nosv(m){return m.y&&m.y<new Date().getFullYear()?"Rent or buy":"Theaters or coming soon"}
@@ -342,18 +343,18 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeM()});
 
 
 
-var RATE={};try{RATE=JSON.parse(localStorage.getItem("ft_rate")||"{}")}catch(e){}
+var RATE={};try{RATE=JSON.parse(localStorage.getItem("ft_rate")||"{}");if(localStorage.getItem("ft_rate_v")!=="2"){for(var k0 in RATE)if(RATE[k0]===1)RATE[k0]=2;localStorage.setItem("ft_rate",JSON.stringify(RATE));localStorage.setItem("ft_rate_v","2")}}catch(e){}
 var TASTE={g:{},d:{}};
 function recompute(){TASTE={g:{},d:{}};var ids=Object.keys(RATE).concat(WL.filter(function(x){return RATE[x]===undefined}).map(String));ids.forEach(function(id){var m=byId(+id);if(!m)return;var w=RATE[id]!==undefined?RATE[id]*2:1;m.g.forEach(function(g){TASTE.g[g]=(TASTE.g[g]||0)+w});var d=Math.floor(m.y/10)*10;TASTE.d[d]=(TASTE.d[d]||0)+w})}
 function saveRate(){try{localStorage.setItem("ft_rate",JSON.stringify(RATE))}catch(e){}recompute()}
-function tscore(m){if(RATE[m.id]===-1)return-999;var s=RATE[m.id]===1?3:0;m.g.forEach(function(g){s+=TASTE.g[g]||0});s+=(TASTE.d[Math.floor(m.y/10)*10]||0)*.7;return s+m.va*.3+Math.log(m.pop+1)*.15+Math.random()*1.5}
+function tscore(m){if(RATE[m.id]===-1)return-999;var s=RATE[m.id]===2?5:RATE[m.id]===1?2:0;m.g.forEach(function(g){s+=TASTE.g[g]||0});s+=(TASTE.d[Math.floor(m.y/10)*10]||0)*.7;return s+m.va*.3+Math.log(m.pop+1)*.15+Math.random()*1.5}
 document.addEventListener("click",function(e){var b=e.target.closest(".rqb");if(!b)return;e.stopPropagation();e.preventDefault();
  var id=+b.dataset.id,v=+b.dataset.r;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;saveRate();
  [].forEach.call(document.querySelectorAll('.rqb[data-id="'+id+'"]'),function(x){x.classList.toggle("on",RATE[id]===+x.dataset.r)});
  if($("rtInfo"))rtInfo();
  if(RATE[id]===-1&&b.closest("#pick"))decide()},true);
 var RL=[],RSHOWN=0;
-function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small>'+dots(m)+'</div><div class="rb"><button class="l'+(r===1?" on":"")+'" data-r="1" aria-label="Love it">♥</button><button class="d'+(r===-1?" on":"")+'" data-r="-1" aria-label="Not for me">👎</button></div><button class="ws'+(WL.indexOf(m.id)>=0?" on":"")+'" data-w="1">'+(WL.indexOf(m.id)>=0?"On my want-to-see list ✓":"+ Want to see")+'</button></div>'}
+function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small>'+dots(m)+'</div><div class="rb"><button class="d'+(r===-1?" on":"")+'" data-r="-1" aria-label="Not for me">👎</button><button class="l'+(r===2?" on":"")+'" data-r="2" aria-label="Love it">♥</button><button class="u'+(r===1?" on":"")+'" data-r="1" aria-label="Like it">👍</button></div><button class="ws'+(WL.indexOf(m.id)>=0?" on":"")+'" data-w="1">'+(WL.indexOf(m.id)>=0?"On my want-to-see list ✓":"+ Want to see")+'</button></div>'}
 var RMODE="one",RI=0;
 function rtList(){var q=$("rtq").value.toLowerCase().trim();RL=D.filter(function(m){return m.poster&&(!q||m.t.toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return b.pop-a.pop});RSHOWN=0;RI=0;$("rtg").innerHTML="";
  $("rtg").style.display=RMODE==="grid"?"grid":"none";$("one").style.display=RMODE==="one"?"block":"none";
@@ -361,11 +362,11 @@ function rtList(){var q=$("rtq").value.toLowerCase().trim();RL=D.filter(function
 function oneDraw(){
  var m=RL[RI];if(!m){$("one").innerHTML='<div class="empty">No movies found.</div>';return}
  var r=RATE[m.id]||0,w=WL.indexOf(m.id)>=0;
- $("one").innerHTML='<div class="onec">'+poster(m)+'<div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="l'+(r===1?" on":"")+'" data-k="l">♥ Love it<small>press ↑</small></button><button class="d'+(r===-1?" on":"")+'" data-k="n">👎 Not for me<small>press ↓</small></button><button class="w'+(w?" on":"")+'" data-k="w">'+(w?"On my list ✓":"+ Want to see")+'<small>press Space</small></button></div><div class="onav"><button class="btn" data-k="b">← Back</button><button class="btn pri" data-k="s">Next, no opinion →</button><a class="btn" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="keys">Keys: ↑ love · ↓ not for me · Space want to see · → next · ← back · T trailer</div></div></div>';
+ $("one").innerHTML='<div class="onec">'+poster(m)+'<div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="d'+(r===-1?" on":"")+'" data-k="n">👎 Not for me<small>press ↓</small></button><button class="l'+(r===2?" on":"")+'" data-k="l">♥ Love it<small>press ↑</small></button><button class="u'+(r===1?" on":"")+'" data-k="u">👍 Like it<small>press Enter</small></button><button class="w'+(w?" on":"")+'" data-k="w">'+(w?"On my list ✓":"+ Want to see")+'<small>press Space</small></button></div><div class="onav"><button class="btn" data-k="b">← Back</button><button class="btn pri" data-k="s">Next, no opinion →</button><a class="btn" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="keys">Keys: ↑ love · Enter like · ↓ not for me · Space want to see · → next · ← back · T trailer</div></div></div>';
  var t=$("oneT");if(t&&CAN_EMBED&&m.yt)t.onclick=function(e){e.preventDefault();openM(m.id,true)}}
 function oneAct(k){
  var m=RL[RI];if(!m)return;
- if(k==="l"||k==="n"){var v=k==="l"?1:-1;if(RATE[m.id]===v)delete RATE[m.id];else RATE[m.id]=v;saveRate();rtInfo();if(RATE[m.id]){RI=Math.min(RI+1,RL.length-1)}oneDraw()}
+ if(k==="l"||k==="n"||k==="u"){var v=k==="l"?2:k==="u"?1:-1;if(RATE[m.id]===v)delete RATE[m.id];else RATE[m.id]=v;saveRate();rtInfo();if(RATE[m.id]){RI=Math.min(RI+1,RL.length-1)}oneDraw()}
  else if(k==="w"){var i=WL.indexOf(m.id);if(i>=0)WL.splice(i,1);else WL.push(m.id);saveWL();recompute();rtInfo();oneDraw()}
  else if(k==="s"){RI=Math.min(RI+1,RL.length-1);oneDraw()}
  else if(k==="b"){RI=Math.max(RI-1,0);oneDraw()}
@@ -373,7 +374,7 @@ function oneAct(k){
 $("one").onclick=function(e){var b=e.target.closest("button[data-k]");if(b){b.blur();oneAct(b.dataset.k)}};
 $("rtMode").onclick=function(e){var b=e.target.closest("button");if(!b)return;b.blur();RMODE=b.dataset.m;[].forEach.call($("rtMode").children,function(x){x.classList.toggle("on",x===b)});rtList()};
 function rtMore(){var n=RL.slice(RSHOWN,RSHOWN+40);RSHOWN+=n.length;$("rtg").insertAdjacentHTML("beforeend",n.map(rcard).join(""));rtInfo()}
-function rtInfo(){var l=0,d=0;for(var k in RATE){if(RATE[k]===1)l++;else d++}$("rtInfo").textContent=l+" loved, "+d+" not for me, "+WL.length+" want to see"}
+function rtInfo(){var l=0,u=0,d=0;for(var k in RATE){if(RATE[k]===2)l++;else if(RATE[k]===1)u++;else d++}$("rtInfo").textContent=l+" loved, "+u+" liked, "+d+" not for me, "+WL.length+" want to see"}
 $("rtg").onscroll=function(){var g=$("rtg");if(g.scrollTop+g.clientHeight>g.scrollHeight-600&&RSHOWN<RL.length)rtMore()};
 $("rtg").onclick=function(e){var w=e.target.closest("button[data-w]");if(w){var c2=w.closest(".rc"),id2=+c2.dataset.id,i2=WL.indexOf(id2);if(i2>=0)WL.splice(i2,1);else WL.push(id2);saveWL();recompute();c2.outerHTML=rcard(byId(id2));rtInfo();return}var b=e.target.closest("button[data-r]");if(!b)return;var c=b.closest(".rc"),id=c.dataset.id,v=+b.dataset.r;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;saveRate();c.outerHTML=rcard(byId(+id));rtInfo()};
 $("rtq").oninput=rtList;
@@ -382,7 +383,7 @@ $("rtX").onclick=function(){$("rt").classList.remove("open");decide()};
 document.addEventListener("keydown",function(e){
  if(!$("rt").classList.contains("open")||$("modal").classList.contains("open")||RMODE!=="one")return;
  if(document.activeElement&&document.activeElement.tagName==="INPUT")return;
- var k=e.key.toLowerCase(),map={l:"l",n:"n",w:"w",t:"t"," ":"w",arrowup:"l",arrowdown:"n",arrowright:"s",arrowleft:"b"};
+ var k=e.key.toLowerCase(),map={l:"l",n:"n",w:"w",t:"t"," ":"w",arrowup:"l",enter:"u",arrowdown:"n",arrowright:"s",arrowleft:"b"};
  if(map[k]){e.preventDefault();oneAct(map[k])}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("rt").classList.contains("open")&&!$("modal").classList.contains("open")){$("rtX").click()}});
 

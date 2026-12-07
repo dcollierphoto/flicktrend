@@ -349,7 +349,7 @@ $("vnote").onclick=function(e){if(e.target.id==="allsv"){S.allSvc=!S.allSvc;S.sh
 $("shuf").onclick=function(){S.seed++;drawVibes()};
 
 function nrm(t){return String(t).toLowerCase().replace(/[\u2019\u2018']/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
-function mq(m,q){if(m._s===undefined)m._s=nrm(m.t+" "+(m.dir||[]).join(" ")+" "+(m.cast||[]).join(" "));return m._s.indexOf(q)>=0}
+function mq(m,q){if(m._s===undefined)m._s=nrm(m.t+" "+(m.dir||[]).join(" ")+" "+(m.cast||[]).join(" ")+" "+(m.cs||[]).join(" "));return m._s.indexOf(q)>=0}
 function tSearch(){var q=nrm($("tq").value),box=$("tr");if(!q){box.style.display="none";return}
  var r=D.filter(function(m){return mq(m,q)}).sort(function(a,b){return b.pop-a.pop}).slice(0,8);
  box.innerHTML=r.length?r.map(function(m){return'<button data-id="'+m.id+'">'+esc(m.t)+'<small>'+m.y+' · '+(m.sv.length?svName(m)||SV[m.sv[0]][0]:nosv(m))+'</small></button>'}).join(""):'<button disabled>No matches</button>';box.style.display="block"}

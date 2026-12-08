@@ -378,9 +378,18 @@ $("shuf").onclick=function(){S.pg++;drawVibes()};
 
 function nrm(t){return String(t).toLowerCase().replace(/[\u2019\u2018']/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
 function mq(m,q){if(m._s===undefined)m._s=nrm(m.t+" "+(m.dir||[]).join(" ")+" "+(m.cast||[]).join(" ")+" "+(m.cs||[]).join(" "));return m._s.indexOf(q)>=0}
-function tSearch(){var q=nrm($("tq").value),box=$("tr");if(!q){box.style.display="none";return}
+var ONL={},ONT=0;
+function onl(raw){var q=nrm(raw);if(q.length<2||!SYNC_URL)return;clearTimeout(ONT);ONT=setTimeout(function(){
+ if(ONL[q]){return}ONL[q]=1;
+ fetch(SYNC_URL+"/t/search?q="+encodeURIComponent(raw.trim())).then(function(r){return r.json()}).then(function(a){var add=false;
+  ONL[q]=2;(a||[]).forEach(function(m){if(!byId(m.id)){D.push(m);add=true}});
+  if(add){if(nrm($("tq").value)===q)tSearch(true);if(nrm($("q").value)===q)drawGrid()}}).catch(function(){delete ONL[q]})},400)}
+function hydrate(){var ids=Object.keys(RATE).concat(WL.map(String)),miss=[];ids.forEach(function(x){if(miss.indexOf(x)<0&&!byId(+x))miss.push(x)});
+ if(!miss.length||!SYNC_URL)return;
+ Promise.all(miss.slice(0,40).map(function(x){return fetch(SYNC_URL+"/t/movie/"+x).then(function(r){return r.json()}).catch(function(){return null})})).then(function(a){var add=false;a.forEach(function(m){if(m&&m.id&&!byId(m.id)){D.push(m);add=true}});if(add){recompute();updList();drawGrid()}})}
+function tSearch(skip){var q=nrm($("tq").value),box=$("tr");if(!q){box.style.display="none";return}if(skip!==true)onl($("tq").value);
  var r=D.filter(function(m){return mq(m,q)}).sort(function(a,b){return b.pop-a.pop}).slice(0,8);
- box.innerHTML=r.length?r.map(function(m){return'<button data-id="'+m.id+'">'+esc(m.t)+'<small>'+m.y+' · '+(m.sv.length?svName(m)||SV[m.sv[0]][0]:nosv(m))+'</small></button>'}).join(""):'<button disabled>No matches</button>';box.style.display="block"}
+ box.innerHTML=r.length?r.map(function(m){return'<button data-id="'+m.id+'">'+esc(m.t)+'<small>'+m.y+' · '+(m.sv.length?svName(m)||SV[m.sv[0]][0]:nosv(m))+'</small></button>'}).join(""):'<button disabled>'+(ONL[q]===1?"Searching all movies...":"No matches")+'</button>';box.style.display="block"}
 $("tq").oninput=tSearch;$("tq").onfocus=tSearch;
 $("tr").onclick=function(e){var b=e.target.closest("button[data-id]");if(!b)return;$("tr").style.display="none";openM(+b.dataset.id)};
 document.addEventListener("click",function(e){if(!e.target.closest(".tsw"))$("tr").style.display="none"});
@@ -392,7 +401,7 @@ function drawGrid(){
  $("grid").innerHTML=l.map(function(m){return'<button class="tile" data-id="'+m.id+'">'+poster(m,1)+'<div class="tt">'+esc(m.t)+'</div><div class="tm">'+m.y+' · '+fmtRt(m.rt)+'</div>'+dots(m)+'</button>'}).join("")||'<div class="empty" style="grid-column:1/-1">'+(S.showWL?"Your watchlist is empty. Open a movie and tap Save.":"No matches.")+'</div>';
  $("more2").style.display=total>S.shown?"block":"none";
  $("wlBtn").classList.toggle("on",S.showWL)}
-["q","genre","sort"].forEach(function(id){$(id).oninput=function(){S.shown=48;drawGrid()}});
+["q","genre","sort"].forEach(function(id){$(id).oninput=function(){S.shown=48;if(id==="q")onl($("q").value);drawGrid()}});
 $("more2").onclick=function(){S.shown+=48;drawGrid()};
 $("wlBtn").onclick=function(){S.showWL=!S.showWL;drawGrid()};
 $("grid").onclick=function(e){var b=e.target.closest(".tile");if(b)openM(+b.dataset.id)};
@@ -502,7 +511,7 @@ syncPull().then(function(){return fetch("data.json")}).then(function(r){return r
  
  var gs={};D.forEach(function(m){m.g.forEach(function(g){gs[g]=1})});
  $("genre").innerHTML='<option value="">All genres</option>'+Object.keys(gs).sort().map(function(g){return'<option>'+g+'</option>'}).join("");
- saveWL();drawSvc();drawChart();drawMix();drawGrid();decide();
+ saveWL();drawSvc();drawChart();drawMix();drawGrid();decide();hydrate();
 }).catch(function(){$("note").textContent="Could not load the movie data."});
 </script>
 </body>

@@ -178,6 +178,19 @@ def safe(mid):
         print("skip", mid, e); return None
 with ThreadPoolExecutor(12) as ex:
     out = [m for m in ex.map(safe, allids) if m]
+RULES = {
+    "spooky": lambda m: "Horror" in m["g"] and m["cr"] in ("G", "PG", "PG-13") and m["va"] >= 6,
+    "laugh": lambda m: "Comedy" in m["g"] and not ({"Drama", "Thriller", "Crime", "War", "Horror"} & set(m["g"])) and m["va"] >= 6.8,
+    "date": lambda m: "Romance" in m["g"] and not ({"Horror", "Thriller", "Crime", "War", "Science Fiction"} & set(m["g"])) and m["va"] >= 6.8,
+    "short": lambda m: 60 <= m["rt"] <= 90 and m["va"] >= 7,
+}
+for cid, fn in RULES.items():
+    ids = {m["id"] for m in sorted([m for m in out if m["poster"] and fn(m)], key=lambda m: -m["pop"])[:60]}
+    if len(ids) >= 10:
+        for m in out:
+            m["c"] = [c for c in m["c"] if c != cid] + ([cid] if m["id"] in ids else [])
+for x in colls_out:
+    if x["id"] == "spooky": x["name"] = "Spooky but not gory"; x["blurb"] = "Horror rated PG-13 or lower."
 for m in out:
     m["pp"] = [pname[c] for c in m["c"] if c in pname and pname[c] not in m["dir"] and pname[c] not in m["cast"]]
 out.sort(key=lambda m: -m["pop"])

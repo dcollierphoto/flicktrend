@@ -142,7 +142,9 @@ for kind, flag in (("now_playing", 1), ("upcoming", 2)):
     for pg in (1, 2, 3):
         try:
             for m in get("/movie/%s?region=US&page=%d" % (kind, pg) + B)["results"]:
-                if m.get("poster_path") and m["id"] not in theat: theat[m["id"]] = flag
+                rd = m.get("release_date") or ""
+                lo = (datetime.date.today() - datetime.timedelta(days=150)).isoformat() if flag == 1 else datetime.date.today().isoformat()
+                if m.get("poster_path") and rd >= lo and m["id"] not in theat: theat[m["id"]] = flag
         except Exception as e:
             print("skip", kind, pg, e)
 allids = list(dict.fromkeys(list(theat) + day[:20] + list(catalog) + classics + must_ids + [m for l in coll_ids.values() for m in l]))

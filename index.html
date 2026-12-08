@@ -257,13 +257,13 @@ function rq(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<span class="wlb
 function rqText(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<button class="btn rqb d'+(r===-1?" on":"")+id+'" data-r="-1">👎 Not for me</button><button class="btn rqb l'+(r===2?" on":"")+id+'" data-r="2">♥ Love it</button><button class="btn rqb u'+(r===1?" on":"")+id+'" data-r="1">👍 Like it</button>'}
 function svSorted(m){return m.sv.slice().sort(function(a,b){return (S.sel.indexOf(b)>=0)-(S.sel.indexOf(a)>=0)})}
 function dots(m,all){if(!all&&S.sel.length===1&&!S.theaters&&m.sv.indexOf(S.sel[0])>=0)return'';var s=svSorted(m),n=all?s.length:3;return'<div class="dots">'+(s.length?s.slice(0,n).map(function(c){return'<span class="sb" style="background:'+SV[c][1]+'">'+SV[c][0]+'</span>'}).join("")+(s.length>n?'<span class="tag">+'+(s.length-n)+'</span>':''):'<span class="tag">'+nosv(m)+'</span>')+'</div>'}
-function nosv(m){return m.y&&m.y<new Date().getFullYear()?"Rent or buy":"Theaters or coming soon"}
+function nosv(m){return m.th===1?"In theaters now":m.th===2?"Coming soon":m.y&&m.y<new Date().getFullYear()?"Rent or buy":"Not streaming yet"}
 function fmtRt(n){return n?Math.floor(n/60)+"h "+(n%60)+"m":"Runtime TBA"}
 function trailer(m){return m.yt?"https://www.youtube.com/watch?v="+m.yt:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.t+" trailer")}
 function climb(m){if(!m.rank)return-999;return m.wk?m.wk-m.rank:99}
 function ok(m){
  var streaming=S.sel.length?m.sv.some(function(c){return S.sel.indexOf(c)>=0}):m.sv.length>0;
- return streaming||(S.theaters&&!m.sv.length)}
+ return streaming||(S.theaters&&!!m.th)}
 function svName(m){var c=S.sel.length?m.sv.filter(function(x){return S.sel.indexOf(x)>=0})[0]:m.sv[0];return c?SV[c][0]:""}
 function why(m){
  var c=climb(m),n=svName(m);
@@ -273,6 +273,8 @@ function why(m){
  if(n&&m.sr&&m.sr[S.sel.length?m.sv.filter(function(x){return S.sel.indexOf(x)>=0})[0]:m.sv[0]]<=5)return"A top 5 movie on "+n+" right now.";
  if(m.rt&&m.rt<=100&&n)return"Short enough to finish tonight, and it's on "+n+".";
  if(n)return"Popular on "+n+" right now.";
+ if(m.th===1)return"In theaters right now.";
+ if(m.th===2)return"Coming soon to theaters.";
  return m.rb&&m.rb.length?"Not on a subscription service right now, but you can rent or buy it.":"Not streaming yet. Watch the trailer and save it for later."}
 function moods(m){var o=[],g=m.g.join(",");
  if(/Comedy/.test(g))o.push("laugh");

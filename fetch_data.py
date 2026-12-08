@@ -137,7 +137,15 @@ for ent in MUST:
 inc = {}
 for cid, l in coll_ids.items():
     for m in l: inc.setdefault(m, []).append(cid)
-allids = list(dict.fromkeys(day[:20] + list(catalog) + classics + must_ids + [m for l in coll_ids.values() for m in l]))
+theat = {}
+for kind, flag in (("now_playing", 1), ("upcoming", 2)):
+    for pg in (1, 2, 3):
+        try:
+            for m in get("/movie/%s?region=US&page=%d" % (kind, pg) + B)["results"]:
+                if m.get("poster_path") and m["id"] not in theat: theat[m["id"]] = flag
+        except Exception as e:
+            print("skip", kind, pg, e)
+allids = list(dict.fromkeys(list(theat) + day[:20] + list(catalog) + classics + must_ids + [m for l in coll_ids.values() for m in l]))
 
 def build(mid):
     d = get("/movie/%d?language=en-US&append_to_response=videos,watch/providers,credits,release_dates" % mid)
@@ -268,6 +276,8 @@ for n, l in ranked:
     cid = "q" + re.sub(r"[^a-z0-9]", "", n.lower())
     for m in sorted(l, key=lambda m: -m["pop"])[:30]: m["c"].append(cid)
     colls_out.append({"id": cid, "name": n + " day", "blurb": "Movies with " + n + "."})
+for m in out:
+    m["th"] = theat.get(m["id"], 0)
 for m in out:
     m["pp"] = [pname[c] for c in m["c"] if c in pname and pname[c] not in m["dir"] and pname[c] not in m["cast"]]
 out.sort(key=lambda m: -m["pop"])

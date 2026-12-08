@@ -256,7 +256,7 @@ function poster(m,q){var h=hue(m.t);return'<div class="poster" style="background
 function rq(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<span class="wlb'+(WL.indexOf(m.id)>=0?" on":"")+'" data-id="'+m.id+'" role="button" aria-label="Add to my list">'+(WL.indexOf(m.id)>=0?"✓":"+")+'</span><span class="rq"><span class="rqb d'+(r===-1?" on":"")+id+'" data-r="-1" role="button" aria-label="Not for me">👎</span><span class="rqb l'+(r===2?" on":"")+id+'" data-r="2" role="button" aria-label="Love it">♥</span><span class="rqb u'+(r===1?" on":"")+id+'" data-r="1" role="button" aria-label="Like it">👍</span></span>'}
 function rqText(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<button class="btn rqb d'+(r===-1?" on":"")+id+'" data-r="-1">👎 Not for me</button><button class="btn rqb l'+(r===2?" on":"")+id+'" data-r="2">♥ Love it</button><button class="btn rqb u'+(r===1?" on":"")+id+'" data-r="1">👍 Like it</button>'}
 function svSorted(m){return m.sv.slice().sort(function(a,b){return (S.sel.indexOf(b)>=0)-(S.sel.indexOf(a)>=0)})}
-function dots(m,all){var s=svSorted(m),n=all?s.length:3;return'<div class="dots">'+(s.length?s.slice(0,n).map(function(c){return'<span class="sb" style="background:'+SV[c][1]+'">'+SV[c][0]+'</span>'}).join("")+(s.length>n?'<span class="tag">+'+(s.length-n)+'</span>':''):'<span class="tag">'+nosv(m)+'</span>')+'</div>'}
+function dots(m,all){if(!all&&S.sel.length===1&&!S.theaters&&m.sv.indexOf(S.sel[0])>=0)return'';var s=svSorted(m),n=all?s.length:3;return'<div class="dots">'+(s.length?s.slice(0,n).map(function(c){return'<span class="sb" style="background:'+SV[c][1]+'">'+SV[c][0]+'</span>'}).join("")+(s.length>n?'<span class="tag">+'+(s.length-n)+'</span>':''):'<span class="tag">'+nosv(m)+'</span>')+'</div>'}
 function nosv(m){return m.y&&m.y<new Date().getFullYear()?"Rent or buy":"Theaters or coming soon"}
 function fmtRt(n){return n?Math.floor(n/60)+"h "+(n%60)+"m":"Runtime TBA"}
 function trailer(m){return m.yt?"https://www.youtube.com/watch?v="+m.yt:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.t+" trailer")}
@@ -302,9 +302,14 @@ function matchMix(m){
  if(S.colls.length&&!inColl(m))return false;
  return true}
 function drawSvc(){
- $("svc").innerHTML=CODES.map(function(c){var on=S.sel.indexOf(c)>=0;return'<button class="chip'+(on?" on":"")+'" data-c="'+c+'">'+SV[c][0]+'</button>'}).join("")+'<button class="chip'+(S.theaters?" on":"")+'" data-c="_t">+ Theaters and coming soon</button>';
+ var svc=$("svc");
+ if(S.sel.length&&!S.svOpen){
+  svc.innerHTML=S.sel.map(function(c){return'<span class="sb" style="background:'+SV[c][1]+';padding:6px 12px;font-size:13px">'+SV[c][0]+'</span>'}).join("")+(S.theaters?'<span class="tag">+ theaters</span>':'')+'<button class="chip" data-c="_e">Change</button>';
+  $("svNote").textContent="";return}
+ svc.innerHTML=CODES.map(function(c){var on=S.sel.indexOf(c)>=0;return'<button class="chip'+(on?" on":"")+'" data-c="'+c+'">'+SV[c][0]+'</button>'}).join("")+'<button class="chip'+(S.theaters?" on":"")+'" data-c="_t">+ Theaters and coming soon</button>'+(S.sel.length?'<button class="chip" data-c="_e" style="background:var(--acc);border-color:var(--acc);color:#fff">Done</button>':'');
  $("svNote").textContent=S.sel.length?"Showing only "+S.sel.map(function(c){return SV[c][0]}).join(", ")+".":"No services picked, so showing everything that streams."}
 $("svc").onclick=function(e){var b=e.target.closest("button");if(!b)return;var c=b.dataset.c;
+ if(c==="_e"){S.svOpen=!S.svOpen;drawSvc();return}
  if(c==="_t")S.theaters=!S.theaters;else{var i=S.sel.indexOf(c);if(i>=0)S.sel.splice(i,1);else S.sel.push(c)}
  S.shown=48;saveSel();drawSvc();drawChart();drawVibes();drawGrid();decide()};
 function pool(){return D.filter(okG).sort(function(a,b){return b.pop-a.pop})}

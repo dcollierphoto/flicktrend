@@ -87,6 +87,22 @@ if ids:
     coll_ids["oscar"] = ids
     colls_out.append({"id": "oscar", "name": "Best Picture winners", "blurb": "Every winner from the 2001 to 2025 Academy Awards."})
 
+CULT = [("The Rocky Horror Picture Show",1975),("The Big Lebowski",1998),("Office Space",1999),("Donnie Darko",2001),("Fight Club",1999),("Monty Python and the Holy Grail",1975),("The Princess Bride",1987),("Repo Man",1984),("Heathers",1988),("Evil Dead II",1987),("The Evil Dead",1981),("Re-Animator",1985),("Big Trouble in Little China",1986),("They Live",1988),("The Warriors",1979),("Dazed and Confused",1993),("Clerks",1994),("Pulp Fiction",1994),("Reservoir Dogs",1992),("Napoleon Dynamite",2004),("Rushmore",1998),("Pee-wee's Big Adventure",1985),("Ghost World",2001),("Withnail & I",1987),("Labyrinth",1986),("The Dark Crystal",1982),("Time Bandits",1981),("Brazil",1985),("Blade Runner",1982),("The Thing",1982),("Videodrome",1983),("Eraserhead",1977),("Pink Flamingos",1972),("Harold and Maude",1971),("A Clockwork Orange",1971),("Rocky Horror Picture Show",1975),("Withnail and I",1987),("Spaceballs",1987),("Airplane!",1980),("This Is Spinal Tap",1984),("Caddyshack",1980),("Wet Hot American Summer",2001),("Hot Fuzz",2007),("Shaun of the Dead",2004),("Scott Pilgrim vs. the World",2010),("Idiocracy",2006),("Tank Girl",1995),("The Crow",1994),("Army of Darkness",1992),("Showgirls",1995),("Mars Attacks!",1996),("Gremlins",1984),("The Goonies",1985),("Beetlejuice",1988),("Hackers",1995),("Boondock Saints",1999),("Strange Brew",1983),("Wayne's World",1992),("Bill & Ted's Excellent Adventure",1989),("Fast Times at Ridgemont High",1982),("Sixteen Candles",1984),("Ferris Bueller's Day Off",1986),("Better Off Dead",1985),("Weird Science",1985),("Heavy Metal",1981),("Tremors",1990),("Waiting for Guffman",1996),("Best in Show",2000),("Zoolander",2001),("Anchorman: The Legend of Ron Burgundy",2004),("Hocus Pocus",1993),("Escape from New York",1981),("Barbarella",1968),("Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb",1964),("D.E.B.S.",2004),("Jawbreaker",1999),("Cry-Baby",1990),("Serial Mom",1994),("Hairspray",1988),("Mystery Science Theater 3000: The Movie",1996),("Buckaroo Banzai",1984),("Flash Gordon",1980),("Rocketeer",1991),("Phantasm",1979),("Suspiria",1977),("Dawn of the Dead",1978),("Night of the Living Dead",1968),("Carnival of Souls",1962)]
+cids = []
+for title, y in CULT:
+    for yy in (y, y + 1, y - 1):
+        try:
+            r = get("/search/movie?query=" + urllib.parse.quote(title) + "&primary_release_year=%d" % yy + B)["results"]
+        except Exception:
+            r = []
+        if r:
+            if r[0]["id"] not in cids: cids.append(r[0]["id"])
+            break
+if len(cids) >= 10:
+    coll_ids["cult"] = cids
+    colls_out[:] = [x for x in colls_out if x["id"] != "cult"]
+    colls_out.append({"id": "cult", "name": "Cult classics", "blurb": "Weird, loved and quotable."})
+
 PEOPLE = [("Bill Murray","Bill Murray day","From Ghostbusters to Groundhog Day."),("Harold Ramis","Harold Ramis day","The writer, director and funny guy behind your favorites."),("John Hughes","John Hughes day","Sixteen Candles and the whole teenage 80s."),("Eddie Murphy","Eddie Murphy day","Fast, loud and endlessly quotable."),("Tom Hanks","Tom Hanks day","America's favorite everyman."),("Harrison Ford","Harrison Ford day","Whips, blasters and scowls."),("Michael J. Fox","Michael J. Fox day","Back to the Future and beyond."),("Steve Martin","Steve Martin day","Wild and a little bit wise."),("Robin Williams","Robin Williams day","Pure joy and the occasional gut punch."),("Billy Crystal","Billy Crystal day","City Slickers and more."),("Jim Carrey","Jim Carrey day","Rubber face, big heart."),("Arnold Schwarzenegger","Arnold day","Big action, bigger one-liners."),("Meryl Streep","Meryl Streep day","Pick any year, she is great in it."),("Denzel Washington","Denzel day","Cool, serious and always worth it.")]
 for nm, title, blurb in PEOPLE:
     try:

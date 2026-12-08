@@ -123,6 +123,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 @media(max-width:560px){.card{width:136px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}}
 </style>
 <div class="wrap">
+ <div style="text-align:center;margin:18px 0 4px"><button class="chip" id="brw" style="padding:10px 18px;font-size:15px">Browse every movie below ↓</button></div>
  <section class="sec">
   <div class="sech">
    <div><h3>The charts</h3><div class="sub" id="chartSub">Most popular streaming right now</div></div>
@@ -131,7 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   <div class="strip" id="chart"></div>
  </section>
 
- <section class="sec">
+ <section class="sec" id="browse">
   <div class="tools">
    <input id="q" placeholder="Search movies" aria-label="Search movies">
    <select id="genre" aria-label="Genre"></select>
@@ -295,7 +296,7 @@ $("svc").onclick=function(e){var b=e.target.closest("button");if(!b)return;var c
 function pool(){return D.filter(okG).sort(function(a,b){return b.pop-a.pop})}
 var ALTS=[],HIST=[];
 function decide(){
- var p=pool();$("cnt").textContent=p.length+" movies match. Only movies streaming now"+(S.theaters?" or in theaters":"")+" are picked.";
+ var p=pool();$("brw").textContent="Browse all "+p.length+" matching movies below ↓";$("cnt").textContent=p.length+" movies match. Only movies streaming now"+(S.theaters?" or in theaters":"")+" are picked.";
  if(!p.length){ALTS=[];showPick(null);$("alts").innerHTML="";return}
  var c=p.filter(function(m){return RATE[m.id]!==-1});
  var good=c.filter(function(m){return m.va>=6.3});if(good.length>=12)c=good;
@@ -311,7 +312,7 @@ function showPick(m){
  if(!m){$("pick").innerHTML='<div class="meta">Nothing fits that mix. Try taking one choice off.</div>';return}
  $("pick").innerHTML=poster(m,1)+'<div><div class="lbl" style="margin-top:0">Tonight\'s pick</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+'</div><div class="why">'+why(m)+'</div>'+'<div class="lbl" style="margin:10px 0 2px">Where to watch</div>'+dots(m,true)+'<div class="btnrow" style="margin-top:12px"><a class="btn pri" id="tbtn" target="_blank" rel="noopener" href="'+trailer(m)+'">Watch trailer</a>'+'<button class="btn" id="more">Details</button></div></div>';
  $("more").onclick=function(){openM(m.id)};var tb=$("tbtn");if(tb&&CAN_EMBED&&m.yt)tb.onclick=function(e){e.preventDefault();openM(m.id,true)}}
-$("go").onclick=decide;
+$("go").onclick=decide;$("brw").onclick=function(){$("browse").scrollIntoView({behavior:"smooth",block:"start"})};
 $("clr").onclick=function(){S.moods=[];S.decs=[];S.gens=[];S.colls=[];mixChanged()};
 
 $("mode").onclick=function(e){var b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;

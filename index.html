@@ -11,6 +11,20 @@
 body{background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;line-height:1.4;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wlb{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;border-radius:50%;background:#000c;border:1px solid #fff3;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
+.wlb.on{background:#fff;color:#111;border-color:#fff}
+.pick .wlb{width:36px;height:36px}
+@media(hover:hover){.alt .wlb,.tile .wlb,.card .wlb,.pick .wlb{opacity:0;transition:opacity .15s}.alt:hover .wlb,.tile:hover .wlb,.card:hover .wlb,.pick .poster:hover .wlb{opacity:1}.wlb:hover{background:#fff;color:#111}}
+#lpill{position:fixed;right:16px;bottom:16px;z-index:9;display:none;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;font-size:15px;box-shadow:0 6px 20px #0008;cursor:pointer}
+#lpill.show{display:block}
+#lst{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:11}
+#lst.open{display:flex}
+#lbox{background:var(--card);border:1px solid var(--line);border-radius:22px;max-width:520px;width:100%;max-height:86vh;overflow:auto;padding:20px}
+#lbox h3{margin-bottom:12px}
+.lr{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.lr .lp{width:48px;height:72px;border-radius:8px;background-size:cover;background-position:center;flex:none;cursor:pointer}
+.lr .li{flex:1;min-width:0;cursor:pointer}.lr .li b{display:block}.lr .li small{color:var(--mut)}
+.lr .lx{background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;width:32px;height:32px;cursor:pointer;font-size:16px}
 </style>
 </head>
 <body>
@@ -227,6 +241,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .ws.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
 </style>
 <div class="fav" id="rt"><div class="rth"><b>Mark your favorites</b><span id="rtInfo"></span><div class="seg" id="rtMode"><button class="on" data-m="one">One at a time</button><button data-m="grid">Grid</button></div><input id="rtq" placeholder="Find a movie you love" aria-label="Find a movie"><button class="chip" id="syncBtn" style="display:none">Back up / use on my phone</button><button class="chip" id="rtX">Done</button></div><div class="one" id="one"></div><div class="rtg" id="rtg" style="display:none"></div></div>
+<button id="lpill"></button><div id="lst"><div id="lbox"></div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -238,7 +253,7 @@ function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;
 function pu(m){return m.poster.indexOf('data:')===0?m.poster:'https://image.tmdb.org/t/p/w342'+m.poster}
 var CAN_EMBED=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
 function poster(m,q){var h=hue(m.t);return'<div class="poster" style="background:linear-gradient(160deg,hsl('+h+',60%,40%),hsl('+((h+50)%360)+',60%,15%))">'+(m.poster?'<img src="'+pu(m)+'" alt="'+esc(m.t)+' poster" loading="lazy">':'<div style="padding:10px;position:relative">'+esc(m.t)+'</div>')+(q?rq(m):'')+'</div>'}
-function rq(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<span class="rq"><span class="rqb d'+(r===-1?" on":"")+id+'" data-r="-1" role="button" aria-label="Not for me">👎</span><span class="rqb l'+(r===2?" on":"")+id+'" data-r="2" role="button" aria-label="Love it">♥</span><span class="rqb u'+(r===1?" on":"")+id+'" data-r="1" role="button" aria-label="Like it">👍</span></span>'}
+function rq(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<span class="wlb'+(WL.indexOf(m.id)>=0?" on":"")+'" data-id="'+m.id+'" role="button" aria-label="Add to my list">'+(WL.indexOf(m.id)>=0?"✓":"+")+'</span><span class="rq"><span class="rqb d'+(r===-1?" on":"")+id+'" data-r="-1" role="button" aria-label="Not for me">👎</span><span class="rqb l'+(r===2?" on":"")+id+'" data-r="2" role="button" aria-label="Love it">♥</span><span class="rqb u'+(r===1?" on":"")+id+'" data-r="1" role="button" aria-label="Like it">👍</span></span>'}
 function rqText(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<button class="btn rqb d'+(r===-1?" on":"")+id+'" data-r="-1">👎 Not for me</button><button class="btn rqb l'+(r===2?" on":"")+id+'" data-r="2">♥ Love it</button><button class="btn rqb u'+(r===1?" on":"")+id+'" data-r="1">👍 Like it</button>'}
 function svSorted(m){return m.sv.slice().sort(function(a,b){return (S.sel.indexOf(b)>=0)-(S.sel.indexOf(a)>=0)})}
 function dots(m,all){var s=svSorted(m),n=all?s.length:3;return'<div class="dots">'+(s.length?s.slice(0,n).map(function(c){return'<span class="sb" style="background:'+SV[c][1]+'">'+SV[c][0]+'</span>'}).join("")+(s.length>n?'<span class="tag">+'+(s.length-n)+'</span>':''):'<span class="tag">'+nosv(m)+'</span>')+'</div>'}
@@ -269,7 +284,7 @@ function moods(m){var o=[],g=m.g.join(",");
 
 var WL=[];try{WL=JSON.parse(localStorage.getItem("ft_wl")||"[]")}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-function saveWL(){try{localStorage.setItem("ft_wl",JSON.stringify(WL))}catch(e){}$("wlN").textContent=WL.length;if(SYNC_OK&&D&&D.length)syncPush()}
+function saveWL(){try{localStorage.setItem("ft_wl",JSON.stringify(WL))}catch(e){}$("wlN").textContent=WL.length;updList();if(SYNC_OK&&D&&D.length)syncPush()}
 function saveSel(){try{localStorage.setItem("ft_sel",JSON.stringify({sel:S.sel,th:S.theaters}))}catch(e){}}
 
 var MOODS=[["laugh","Laugh"],["thrill","Thrill"],["think","Think"],["cry","Feel"],["wow","Wow"]];
@@ -417,6 +432,19 @@ document.addEventListener("click",function(e){var b=e.target.closest(".rqb");if(
  [].forEach.call(document.querySelectorAll('.rqb[data-id="'+id+'"]'),function(x){x.classList.toggle("on",RATE[id]===+x.dataset.r)});
  if($("rtInfo"))rtInfo();
  if(RATE[id]===-1&&b.closest("#pick"))decide()},true);
+
+function updList(){var p=$("lpill");if(!p)return;p.textContent="My list ("+WL.length+")";p.classList.toggle("show",WL.length>0);if($("lst").classList.contains("open"))drawList()}
+function drawList(){var l=WL.map(byId).filter(Boolean);
+ $("lbox").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h3>My list ('+l.length+')</h3><button class="chip" id="lcl">Close</button></div>'+(l.map(function(m){return'<div class="lr" data-id="'+m.id+'"><div class="lp" style="background-image:url('+pu(m)+')"></div><div class="li"><b>'+esc(m.t)+'</b><small>'+m.y+' · '+(m.sv.length?svName(m)||"Streaming":nosv(m))+'</small></div><button class="lx" aria-label="Remove">×</button></div>'}).join("")||'<div class="empty">Nothing here yet.</div>');
+ $("lcl").onclick=function(){$("lst").classList.remove("open")}}
+$("lpill").onclick=function(){drawList();$("lst").classList.add("open")};
+$("lst").onclick=function(e){if(e.target===$("lst")){$("lst").classList.remove("open");return}
+ var r=e.target.closest(".lr");if(!r)return;var id=+r.dataset.id;
+ if(e.target.closest(".lx")){WL.splice(WL.indexOf(id),1);saveWL();recompute();[].forEach.call(document.querySelectorAll('.wlb[data-id="'+id+'"]'),function(x){x.classList.remove("on");x.textContent="+"});drawGrid();return}
+ $("lst").classList.remove("open");openM(id)};
+document.addEventListener("click",function(e){var b=e.target.closest(".wlb");if(!b)return;e.stopPropagation();e.preventDefault();
+ var id=+b.dataset.id,i=WL.indexOf(id);if(i>=0)WL.splice(i,1);else WL.push(id);saveWL();recompute();
+ [].forEach.call(document.querySelectorAll('.wlb[data-id="'+id+'"]'),function(x){var on=WL.indexOf(id)>=0;x.classList.toggle("on",on);x.textContent=on?"✓":"+"})},true);
 var RL=[],RSHOWN=0;
 function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small>'+dots(m)+'</div><div class="rb"><button class="d'+(r===-1?" on":"")+'" data-r="-1" aria-label="Not for me">👎</button><button class="l'+(r===2?" on":"")+'" data-r="2" aria-label="Love it">♥</button><button class="u'+(r===1?" on":"")+'" data-r="1" aria-label="Like it">👍</button></div><button class="ws'+(WL.indexOf(m.id)>=0?" on":"")+'" data-w="1">'+(WL.indexOf(m.id)>=0?"On my want-to-see list ✓":"+ Want to see")+'</button></div>'}
 var RMODE="one",RI=0;

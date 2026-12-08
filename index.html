@@ -231,7 +231,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
 <script>
 var SV={N:["Netflix","#e50914"],M:["Max","#5b3df5"],D:["Disney+","#1565c0"],P:["Prime Video","#0aa5d6"],H:["Hulu","#1ea34a"],A:["Apple TV+","#666"],K:["Peacock","#c9a400"],R:["Paramount+","#0064ff"],T:["Tubi (free)","#fa382f"],U:["Pluto TV (free)","#7a5cff"],O:["Roku Channel (free)","#6f1ab1"],Z:["Starz","#111"],C:["AMC+","#1b6fd1"],F:["Criterion Channel","#555"],S:["Shudder","#c4161c"],Y:["YouTube (free)","#ff0000"]};
-var D=[],COLLS=[],S={moods:[],decs:[],gens:[],colls:[],mode:"w",showWL:false,sel:[],theaters:false,shown:48,allSvc:false,seed:Math.floor(Date.now()/86400000)},last=-1,CODES=[];
+var D=[],COLLS=[],S={moods:[],decs:[],gens:[],colls:[],mode:"w",showWL:false,sel:[],theaters:false,shown:48,allSvc:false,seed:Math.floor(Math.random()*100000),pg:0},last=-1,CODES=[];
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
@@ -337,7 +337,7 @@ function okG(m){
 function seeded(arr,seed){var a=arr.slice(),s=(seed*9301+49297)%233280;for(var i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;var j=Math.floor(s/233280*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function drawVibes(){
  if(!COLLS.length){$("vibes").style.display="none";return}
- var shown=seeded(COLLS,S.seed).slice(0,8);
+ var ord=seeded(COLLS,S.seed),n=ord.length,shown=[];for(var i=0;i<8&&i<n;i++)shown.push(ord[(S.pg*8+i)%n]);
  S.colls.forEach(function(id){if(!shown.some(function(c){return c.id===id})){var c=COLLS.filter(function(x){return x.id===id})[0];if(c)shown.unshift(c)}});
  $("vibes").innerHTML=shown.map(function(c){return'<button class="chip'+(S.colls.indexOf(c.id)>=0?" on":"")+'" data-c="'+c.id+'">'+esc(c.name)+'</button>'}).join("");
  var sel=COLLS.filter(function(x){return S.colls.indexOf(x.id)>=0}),note="";
@@ -346,7 +346,7 @@ function drawVibes(){
  $("vnote").innerHTML=note}
 $("vibes").onclick=function(e){var b=e.target.closest("button");if(!b)return;var id=b.dataset.c,i=S.colls.indexOf(id);if(i>=0)S.colls.splice(i,1);else S.colls.push(id);mixChanged()};
 $("vnote").onclick=function(e){if(e.target.id==="allsv"){S.allSvc=!S.allSvc;S.shown=48;drawVibes();drawGrid();decide()}};
-$("shuf").onclick=function(){S.seed++;drawVibes()};
+$("shuf").onclick=function(){S.pg++;drawVibes()};
 
 function nrm(t){return String(t).toLowerCase().replace(/[\u2019\u2018']/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
 function mq(m,q){if(m._s===undefined)m._s=nrm(m.t+" "+(m.dir||[]).join(" ")+" "+(m.cast||[]).join(" ")+" "+(m.cs||[]).join(" "));return m._s.indexOf(q)>=0}

@@ -191,6 +191,83 @@ for cid, fn in RULES.items():
             m["c"] = [c for c in m["c"] if c != cid] + ([cid] if m["id"] in ids else [])
 for x in colls_out:
     if x["id"] == "spooky": x["name"] = "Spooky but not gory"; x["blurb"] = "Horror rated PG-13 or lower."
+
+def txt(m): return (m["t"] + " " + m["syn"]).lower()
+def has(m, *w): return any(x in txt(m) for x in w)
+def gs(m, *g): return all(x in m["g"] for x in g)
+THEMES = [
+ ("t_anim", "Feel-good animation", "Cartoons that work for any age.", lambda m: "Animation" in m["g"] and m["cr"] in ("G","PG") and m["va"] >= 7),
+ ("t_scary", "Properly scary", "Horror that actually delivers.", lambda m: "Horror" in m["g"] and m["va"] >= 6.8),
+ ("t_slow", "Slow-burn thrillers", "Tension that builds and builds.", lambda m: "Thriller" in m["g"] and m["rt"] >= 115 and m["va"] >= 7.3),
+ ("t_war", "War stories", "Courage, loss and survival.", lambda m: "War" in m["g"] and m["va"] >= 7),
+ ("t_west", "Saddle up", "Westerns old and new.", lambda m: "Western" in m["g"] and m["va"] >= 6.8),
+ ("t_music", "Musical night", "Sing along or just listen.", lambda m: "Music" in m["g"] and m["va"] >= 6.8),
+ ("t_crime", "Crime sagas", "Cops, crooks and everything between.", lambda m: "Crime" in m["g"] and "Drama" in m["g"] and m["va"] >= 7.5),
+ ("t_myst", "Whodunits", "Who did it? Keep guessing.", lambda m: "Mystery" in m["g"] and m["va"] >= 7),
+ ("t_hist", "History comes alive", "Real times and places.", lambda m: "History" in m["g"] and m["va"] >= 7),
+ ("t_doc", "Documentary night", "True stories, real people.", lambda m: "Documentary" in m["g"]),
+ ("t_fant", "Fantasy escape", "Magic, quests and other worlds.", lambda m: "Fantasy" in m["g"] and m["va"] >= 7),
+ ("t_hero", "Superhero night", "Capes, masks and big fights.", lambda m: has(m, "superhero", "super hero", "super-hero")),
+ ("t_xmas", "Christmas movies", "Cozy, silly and festive.", lambda m: has(m, "christmas", "santa claus", "north pole")),
+ ("t_hall", "Halloween night", "Witches, ghosts and haunted houses.", lambda m: has(m, "halloween", "witch", "haunted", "ghost")),
+ ("t_sport", "Sports stories", "Underdogs, coaches and big games.", lambda m: has(m, "coach", "championship", "boxer", "boxing", "football", "baseball", "basketball", "hockey")),
+ ("t_short_c", "Quick laughs", "Comedies under 100 minutes.", lambda m: "Comedy" in m["g"] and 60 <= m["rt"] <= 100 and m["va"] >= 6.5),
+ ("t_epic", "Settle in for an epic", "Over two and a half hours, worth every minute.", lambda m: m["rt"] >= 150 and m["va"] >= 7.5),
+ ("t_teen", "High school days", "Lockers, crushes and bad decisions.", lambda m: has(m, "high school", "teenager", "prom")),
+ ("t_pets", "Dogs, cats and friends", "Animals steal the show.", lambda m: has(m, " dog", "puppy", " cat ", "kitten") and m["va"] >= 6.5),
+ ("t_zomb", "Zombie night", "Brains optional.", lambda m: has(m, "zombie", "undead", "outbreak")),
+ ("t_alien", "They came from somewhere", "Aliens, visitors and first contact.", lambda m: has(m, "alien", "extraterrestrial", "invasion")),
+ ("t_vamp", "Vampires and monsters", "Fangs, fur and fear.", lambda m: has(m, "vampire", "werewolf", "monster", "creature")),
+ ("t_time", "Time travel", "Past, future and paradoxes.", lambda m: has(m, "time travel", "time machine", "back in time", "time loop")),
+ ("t_robot", "Robots and AI", "Machines that think.", lambda m: has(m, "robot", "artificial intelligence", "android", "a.i.")),
+ ("t_pirate", "Pirates and treasure", "Sail, scheme and swashbuckle.", lambda m: has(m, "pirate", "treasure", "buccaneer")),
+ ("t_spy", "Spies and secrets", "Double agents and close calls.", lambda m: has(m, " spy", "espionage", "secret agent", "cia ", "mi6", "assassin")),
+ ("t_prison", "Behind bars", "Escapes and hard time.", lambda m: has(m, "prison", "inmate", "escape from")),
+ ("t_court", "Courtroom drama", "Lawyers, juries and verdicts.", lambda m: has(m, "lawyer", "attorney", "trial", "courtroom")),
+ ("t_town", "Small town stories", "Everybody knows everybody.", lambda m: has(m, "small town", "small-town")),
+ ("t_romcom", "Rom-coms", "Meet cute, mess up, make up.", lambda m: gs(m, "Romance", "Comedy") and m["va"] >= 6.5),
+ ("t_winter", "Snowed in", "Cold outside, warm inside.", lambda m: has(m, "snow", "winter", "blizzard", "ski ")),
+ ("t_drama", "Rainy day dramas", "Critics and fans both love these.", lambda m: "Drama" in m["g"] and m["va"] >= 8),
+ ("t_under", "Underdog stories", "Nobody believed in them.", lambda m: has(m, "underdog", "against all odds", "unlikely")),
+ ("t_rev", "Revenge", "Payback time.", lambda m: has(m, "revenge", "avenge", "vengeance")),
+ ("t_murder", "Murder most foul", "Detectives and dark secrets.", lambda m: has(m, "murder", "serial killer", "detective") and ("Mystery" in m["g"] or "Crime" in m["g"] or "Thriller" in m["g"])),
+ ("t_heart", "Bring tissues", "Romantic dramas that get you.", lambda m: gs(m, "Drama", "Romance") and m["va"] >= 7),
+ ("t_edge", "Edge of your seat", "Pulse-pounding thrillers.", lambda m: "Thriller" in m["g"] and m["va"] >= 7),
+ ("t_mob", "Mob stories", "Family, loyalty and trouble.", lambda m: has(m, "mafia", "mob boss", "gangster", "organized crime", "crime family")),
+ ("t_race", "Fast cars", "Racing, chases and engines.", lambda m: has(m, "racing", "race car", "street race", "driver")),
+ ("t_surv", "Survival", "Stranded and fighting to get home.", lambda m: has(m, "survive", "stranded", "wilderness", "shipwreck", "desert island")),
+ ("t_age", "Coming of age", "Growing up, one summer at a time.", lambda m: has(m, "coming of age", "coming-of-age", "growing up")),
+ ("t_action", "Friday night action", "Big, fast and under two hours.", lambda m: "Action" in m["g"] and m["rt"] <= 120 and m["va"] >= 7),
+ ("t_fresh", "Fresh this year", "Recent releases worth your time.", lambda m: m["y"] >= 2025 and m["va"] >= 7),
+ ("t_old", "Before 1970", "Black-and-white and early color classics.", lambda m: m["y"] < 1970 and m["va"] >= 7.5),
+ ("t_70s", "Gritty 70s", "Raw, daring and unpolished.", lambda m: 1970 <= m["y"] <= 1979 and m["va"] >= 7.5),
+ ("t_kids", "Safe for little ones", "G-rated and gentle.", lambda m: m["cr"] == "G" and m["va"] >= 6.5),
+ ("t_twist", "Twist endings", "You will not see it coming.", lambda m: has(m, "twist", "secret identity", "not what it seems")),
+ ("t_island", "Escape somewhere", "Beaches, islands and getaways.", lambda m: has(m, "island", "vacation", "beach", "resort")),
+ ("t_heist2", "Con artists", "Schemes, scams and swindlers.", lambda m: has(m, "con artist", "swindl", "scam", "grifter", "fraud")),
+ ("t_gen", "Generations", "Families, parents and growing old.", lambda m: has(m, "grandfather", "grandmother", "grandmother", "father and son", "mother and daughter")),
+ ("t_dance", "Dance movies", "Feet that can't stop.", lambda m: has(m, "dance", "dancer", "ballet")),
+ ("t_food", "Food on screen", "Chefs, kitchens and feasts.", lambda m: has(m, "chef", "restaurant", "cooking", "bakery")),
+ ("t_art", "Art and artists", "Painters, writers and creators.", lambda m: has(m, "painter", "artist", "novelist", "writer", "poet")),
+ ("t_dist", "Dystopia", "Bad futures, worse governments.", lambda m: has(m, "dystopia", "post-apocalyptic", "totalitarian", "apocalypse")),
+]
+for cid, name, blurb, fn in THEMES:
+    ids = {m["id"] for m in sorted([m for m in out if m["poster"] and fn(m)], key=lambda m: -m["pop"])[:40]}
+    if len(ids) >= 8:
+        for m in out:
+            if m["id"] in ids: m["c"].append(cid)
+        colls_out.append({"id": cid, "name": name, "blurb": blurb})
+# people days built from the catalog itself
+cnt = {}
+for m in out:
+    for n in set(m["dir"] + m["cast"][:5]):
+        cnt.setdefault(n, []).append(m)
+have = set(pname.values())
+ranked = sorted([(n, l) for n, l in cnt.items() if len(l) >= 9 and n not in have], key=lambda x: -len(x[1]))[:70]
+for n, l in ranked:
+    cid = "q" + re.sub(r"[^a-z0-9]", "", n.lower())
+    for m in sorted(l, key=lambda m: -m["pop"])[:30]: m["c"].append(cid)
+    colls_out.append({"id": cid, "name": n + " day", "blurb": "Movies with " + n + "."})
 for m in out:
     m["pp"] = [pname[c] for c in m["c"] if c in pname and pname[c] not in m["dir"] and pname[c] not in m["cast"]]
 out.sort(key=lambda m: -m["pop"])

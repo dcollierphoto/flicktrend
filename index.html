@@ -80,7 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
    <div style="display:flex;gap:10px;align-items:center;margin-top:18px"><button class="go" id="go" style="margin-top:0;flex:1">Decide for me</button><button class="chip" id="clr">Clear</button></div>
    <div class="tag" id="cnt" style="margin-top:8px"></div>
   </div>
-  <div><div class="pick" id="pick"></div><div class="lbl">More options</div><div class="alts" id="alts"></div></div>
+  <div><div class="pick" id="pick"></div><div class="lbl">More options</div><div class="alts" id="alts"></div><div style="margin-top:14px"><button class="chip" id="brw" style="padding:10px 18px;font-size:15px">Browse every movie below ↓</button></div></div>
  </section>
 </div>
 
@@ -123,8 +123,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 @media(max-width:560px){.card{width:136px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}}
 </style>
 <div class="wrap">
- <div style="text-align:center;margin:18px 0 4px"><button class="chip" id="brw" style="padding:10px 18px;font-size:15px">Browse every movie below ↓</button></div>
- <section class="sec">
+  <section class="sec">
   <div class="sech">
    <div><h3>The charts</h3><div class="sub" id="chartSub">Most popular streaming right now</div></div>
    <div style="display:flex;gap:10px;align-items:center"><div class="seg" id="mode"><button class="on" data-m="w">Popular now</button><button data-m="r">Talk of tomorrow</button></div><div class="arrows"><button id="prev" aria-label="Scroll left">‹</button><button id="next" aria-label="Scroll right">›</button></div></div>

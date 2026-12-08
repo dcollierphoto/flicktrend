@@ -295,7 +295,7 @@ $("svc").onclick=function(e){var b=e.target.closest("button");if(!b)return;var c
 function pool(){return D.filter(okG).sort(function(a,b){return b.pop-a.pop})}
 var ALTS=[],HIST=[];
 function decide(){
- var p=pool();$("cnt").textContent=p.length+" movies match";
+ var p=pool();$("cnt").textContent=p.length+" movies match. Only movies streaming now"+(S.theaters?" or in theaters":"")+" are picked.";
  if(!p.length){ALTS=[];showPick(null);$("alts").innerHTML="";return}
  var c=p.filter(function(m){return RATE[m.id]!==-1});
  var good=c.filter(function(m){return m.va>=6.3});if(good.length>=12)c=good;

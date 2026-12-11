@@ -262,6 +262,7 @@ function fmtRt(n){return n?Math.floor(n/60)+"h "+(n%60)+"m":"Runtime TBA"}
 function trailer(m){return m.yt?"https://www.youtube.com/watch?v="+m.yt:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.t+" trailer")}
 function climb(m){if(!m.rank)return-999;return m.wk?m.wk-m.rank:99}
 function ok(m){
+ if(S.theaters&&!S.sel.length)return !!m.th;
  var streaming=S.sel.length?m.sv.some(function(c){return S.sel.indexOf(c)>=0}):m.sv.length>0;
  return streaming||(S.theaters&&!!m.th)}
 function svName(m){var c=S.sel.length?m.sv.filter(function(x){return S.sel.indexOf(x)>=0})[0]:m.sv[0];return c?SV[c][0]:""}
@@ -317,7 +318,7 @@ $("svc").onclick=function(e){var b=e.target.closest("button");if(!b)return;var c
 function pool(){return D.filter(okG).sort(function(a,b){return b.pop-a.pop})}
 var ALTS=[],HIST=[];
 function decide(){
- var p=pool();$("brw").textContent="Browse all "+p.length+" matching movies below ↓";$("cnt").textContent=p.length+" movies match. Only movies streaming now"+(S.theaters?" or in theaters":"")+" are picked.";
+ var p=pool();$("brw").textContent="Browse all "+p.length+" matching movies below ↓";$("cnt").textContent=p.length+" movies match. "+(S.theaters&&!S.sel.length?"Only movies in theaters or coming soon are picked.":"Only movies streaming now"+(S.theaters?" or in theaters":"")+" are picked.");
  if(!p.length){ALTS=[];showPick(null);$("alts").innerHTML="";return}
  var c=p.filter(function(m){return RATE[m.id]!==-1});
  var good=c.filter(function(m){return m.va>=6.3});if(good.length>=12)c=good;

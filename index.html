@@ -203,7 +203,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .onec .meta{color:var(--mut);margin-bottom:8px}
 .onec p{color:#ddd;margin:12px 0}
 @media(min-width:701px){.onec h2{height:2.4em;line-height:1.2;overflow:hidden;display:flex;align-items:flex-end}.onec .meta{min-height:2.7em}.onec .dots{min-height:3.4em;align-content:flex-start}.onec p{line-height:1.5;height:9em;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}}
-@media(max-width:700px){.onec h2{height:2.4em;line-height:1.2;overflow:hidden;display:flex;align-items:center;justify-content:center}.onec .dots{min-height:2.6em;align-content:flex-start}}
+@media(max-width:700px){.omsg{min-height:4.4em;margin-top:2px;font-size:14px}.onec h2{height:2.4em;line-height:1.2;overflow:hidden;display:flex;align-items:center;justify-content:center}.onec .dots{min-height:2.6em;align-content:flex-start}}
+.omsg{min-height:5.6em;margin-top:10px;font-size:15px}.omsg .om1{color:#ff8fa3;font-weight:700;font-size:17px;animation:pop .3s ease-out}.omsg .om2,.omsg .om3{color:var(--mut);margin-top:6px}.omsg .chip{padding:4px 10px;font-size:13px;margin:2px 2px}
+@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.ob .l.on{animation:pop .35s ease-out}
 .ob .pill{transition:.15s}.ob .l{background:var(--acc);border-color:var(--acc);color:#fff;font-size:17px}.ob .l.on{background:var(--acc);filter:brightness(.85)}.ob .s{background:transparent;border:2px solid var(--line);color:var(--tx);font-size:17px}.ob .s:hover,.ob .w:hover{border-color:var(--tx)}.ob .w{background:transparent;border:2px solid var(--line);color:var(--tx);font-size:17px}.ob .w.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}.ob .s.on{background:#1f9d57;border-color:#1f9d57;color:#fff}.ob .l:hover{filter:brightness(1.12)}
 .pill2{border-radius:999px!important;padding:11px 20px!important}
 .ob{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
@@ -220,7 +223,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 @media(max-width:700px){
 .one{padding:8px 12px;touch-action:none;overflow:hidden}
 .onec{display:flex;flex-direction:column;align-items:center;gap:8px}
-.onec .pw{height:calc(100dvh - 440px);min-height:180px;aspect-ratio:2/3;max-width:100%}
+.onec .pw{height:calc(100dvh - 540px);min-height:150px;aspect-ratio:2/3;max-width:100%}
 .onec .pw .poster{max-width:none;width:100%;height:100%}
 .obm{display:flex;justify-content:flex-end;position:absolute;left:10px;right:10px;bottom:10px;z-index:3}
 .obm button{width:52px;height:52px;border-radius:50%;background:#000b;border:1px solid #fff4;font-size:24px;display:flex;align-items:center;justify-content:center}
@@ -431,6 +434,8 @@ var SEEN={};try{SEEN=JSON.parse(localStorage.getItem("ft_seen")||"{}")}catch(e){
 function saveSeen(){try{localStorage.setItem("ft_seen",JSON.stringify(SEEN))}catch(e){}syncPush()}
 var SKIP={};try{SKIP=JSON.parse(localStorage.getItem("ft_skip")||"{}")}catch(e){}
 function saveSkip(){try{localStorage.setItem("ft_skip",JSON.stringify(SKIP))}catch(e){}syncPush()}
+var GH={};try{GH=JSON.parse(localStorage.getItem("ft_gh")||"{}")}catch(e){}
+function saveGH(){try{localStorage.setItem("ft_gh",JSON.stringify(GH))}catch(e){}syncPush()}
 var RATE={};try{RATE=JSON.parse(localStorage.getItem("ft_rate")||"{}");if(localStorage.getItem("ft_rate_v")!=="2"){for(var k0 in RATE)if(RATE[k0]===1)RATE[k0]=2;localStorage.setItem("ft_rate",JSON.stringify(RATE));localStorage.setItem("ft_rate_v","2")}}catch(e){}
 
 var SYNC_URL="https://flicktrend-sync.dcollierphoto.workers.dev",SYNC_OK=false,SYNC_T=0,SID="";
@@ -443,12 +448,12 @@ function syncPull(){return new Promise(function(done){
  fetch(SYNC_URL+"/s/ft"+SID).then(function(r){return r.ok?r.json():null}).then(function(j){
   var lts=+localStorage.getItem("ft_ts")||0;
   if(j&&j.rate){
-   if(adopted){var r2=Object.assign({},RATE,j.rate);RATE=r2;SEEN=Object.assign({},SEEN,j.seen||{});SKIP=Object.assign({},SKIP,j.skip||{});localStorage.setItem("ft_skip",JSON.stringify(SKIP));localStorage.setItem("ft_seen",JSON.stringify(SEEN));var w2=WL.slice();(j.wl||[]).forEach(function(x){if(w2.indexOf(x)<0)w2.push(x)});WL=w2;localStorage.setItem("ft_rate",JSON.stringify(RATE));localStorage.setItem("ft_wl",JSON.stringify(WL));localStorage.setItem("ft_ts",String(Date.now()));SYNC_OK=true;syncPush()}
-   else if(j.ts>lts){RATE=j.rate;WL=j.wl||[];SEEN=j.seen||{};SKIP=j.skip||{};localStorage.setItem("ft_skip",JSON.stringify(SKIP));localStorage.setItem("ft_seen",JSON.stringify(SEEN));localStorage.setItem("ft_rate",JSON.stringify(RATE));localStorage.setItem("ft_wl",JSON.stringify(WL));localStorage.setItem("ft_ts",String(j.ts));SYNC_OK=true}
+   if(adopted){var r2=Object.assign({},RATE,j.rate);RATE=r2;SEEN=Object.assign({},SEEN,j.seen||{});SKIP=Object.assign({},SKIP,j.skip||{});GH=Object.assign({},GH,j.gh||{});localStorage.setItem("ft_gh",JSON.stringify(GH));localStorage.setItem("ft_skip",JSON.stringify(SKIP));localStorage.setItem("ft_seen",JSON.stringify(SEEN));var w2=WL.slice();(j.wl||[]).forEach(function(x){if(w2.indexOf(x)<0)w2.push(x)});WL=w2;localStorage.setItem("ft_rate",JSON.stringify(RATE));localStorage.setItem("ft_wl",JSON.stringify(WL));localStorage.setItem("ft_ts",String(Date.now()));SYNC_OK=true;syncPush()}
+   else if(j.ts>lts){RATE=j.rate;WL=j.wl||[];SEEN=j.seen||{};SKIP=j.skip||{};GH=j.gh||{};localStorage.setItem("ft_gh",JSON.stringify(GH));localStorage.setItem("ft_skip",JSON.stringify(SKIP));localStorage.setItem("ft_seen",JSON.stringify(SEEN));localStorage.setItem("ft_rate",JSON.stringify(RATE));localStorage.setItem("ft_wl",JSON.stringify(WL));localStorage.setItem("ft_ts",String(j.ts));SYNC_OK=true}
    else{SYNC_OK=true;if(lts>j.ts)syncPush()}
   }else{SYNC_OK=true;if(Object.keys(RATE).length||WL.length)syncPush()}
   done()}).catch(function(){done()})})}
-function syncPush(){if(!SYNC_URL||!SYNC_OK)return;try{localStorage.setItem("ft_ts",String(Date.now()))}catch(e){}clearTimeout(SYNC_T);SYNC_T=setTimeout(function(){fetch(SYNC_URL+"/s/ft"+SID,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({rate:RATE,wl:WL,seen:SEEN,skip:SKIP,ts:+localStorage.getItem("ft_ts")||Date.now()})}).catch(function(){})},1500)}
+function syncPush(){if(!SYNC_URL||!SYNC_OK)return;try{localStorage.setItem("ft_ts",String(Date.now()))}catch(e){}clearTimeout(SYNC_T);SYNC_T=setTimeout(function(){fetch(SYNC_URL+"/s/ft"+SID,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({rate:RATE,wl:WL,seen:SEEN,skip:SKIP,gh:GH,ts:+localStorage.getItem("ft_ts")||Date.now()})}).catch(function(){})},1500)}
 function syncLink(){return location.origin+location.pathname+"?sync="+SID}
 var G_CID="740481118572-0m6hql9g3kuf72jl6871dha2tlf9v0ua.apps.googleusercontent.com";
 function gInit(box){var em="";try{em=localStorage.getItem("ft_gem")||""}catch(e){}
@@ -487,21 +492,27 @@ var RL=[],RSHOWN=0;
 function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small>'+dots(m)+'</div><div class="rb"><button class="l'+(r===2?" on":"")+'" data-r="2" aria-label="Love it, add to my list">♥ Love it</button></div></div>'}
 function setR(id,v){id=+id;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;var wi=WL.indexOf(id);if(RATE[id]===2){if(wi<0)WL.push(id)}else if(wi>=0)WL.splice(wi,1);saveWL();saveRate()}
 var RMODE="one",RI=0;
-function rtList(){var q=nrm($("rtq").value);RL=D.filter(function(m){return m.poster&&(q?mq(m,q):!(RATE[m.id]||SEEN[m.id]||SKIP[m.id]||WL.indexOf(m.id)>=0))}).sort(function(a,b){return b.pop-a.pop});RSHOWN=0;RI=0;$("rtg").innerHTML="";
+function rtList(){var q=nrm($("rtq").value);RL=D.filter(function(m){return m.poster&&(q?mq(m,q):!(RATE[m.id]||SEEN[m.id]||SKIP[m.id]||WL.indexOf(m.id)>=0||m.g.some(function(g){return GH[g]})))}).sort(function(a,b){return b.pop-a.pop});RSHOWN=0;RI=0;$("rtg").innerHTML="";
  $("rtg").style.display=RMODE==="grid"?"grid":"none";$("one").style.display=RMODE==="one"?"block":"none";
  if(RMODE==="grid")rtMore();else{oneDraw();rtInfo()}}
 function oneDraw(){
  var m=RL[RI];if(!m){$("one").innerHTML='<div class="empty">No movies found.</div>';return}
  var r=RATE[m.id]||0,w=WL.indexOf(m.id)>=0;
- $("one").innerHTML='<div class="onec"><div class="pw">'+poster(m)+'<div class="obm"><button class="l'+(r===2?" on":"")+'" data-k="l" aria-label="Love it, add to my list">♥</button></div></div><div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="pill l'+(r===2?" on":"")+'" data-k="l">♥ '+(r===2?"Loved":"Love it")+'</button><button class="pill s'+(SEEN[m.id]?" on":"")+'" data-k="e">'+(SEEN[m.id]?"✓ Seen it":"Seen it")+'</button><button class="pill w'+(w?" on":"")+'" data-k="w">'+(w?"✓ On my list":"+ Want to see")+'</button></div><div class="onav"><button class="btn pill2" data-k="b">← Back</button><button class="btn pri pill2" data-k="s">Next →</button><a class="btn pill2" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="keys">Phone: swipe up to love, left or right to skip. Keys: ↑ love · → next · ← back · T trailer</div></div></div>';
+ $("one").innerHTML='<div class="onec"><div class="pw">'+poster(m)+'<div class="obm"><button class="l'+(r===2?" on":"")+'" data-k="l" aria-label="Love it, add to my list">♥</button></div></div><div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="pill l'+(r===2?" on":"")+'" data-k="l">♥ '+(r===2?"Loved":"Love it")+'</button><button class="pill s'+(SEEN[m.id]?" on":"")+'" data-k="e">'+(SEEN[m.id]?"✓ Seen it":"Seen it")+'</button><button class="pill w'+(w?" on":"")+'" data-k="w">'+(w?"✓ On my list":"+ Want to see")+'</button></div><div class="onav"><button class="btn pill2" data-k="b">← Back</button><button class="btn pri pill2" data-k="s">Next →</button><button class="btn pill2" data-k="x">Not interested</button><a class="btn pill2" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="omsg" id="omsg">'+oneMsgHtml()+'</div><div class="keys">Phone: swipe up to love, left or right to skip. Keys: ↑ love · → next · ← back · T trailer</div></div></div>';
  var t=$("oneT");if(t&&CAN_EMBED&&m.yt)t.onclick=function(e){e.preventDefault();openM(m.id,true)}}
-function oneAct(k){
+var OFFER=[],OMSG="",OT=0,OMT=0;
+function oneMsgHtml(){var h="";if(OMSG)h+='<div class="om1">'+OMSG+'</div>';if(OFFER.length)h+='<div class="om2">Hidden. Also hide all:'+OFFER.map(function(g){return' <button class="chip" data-k="g:'+g.replace(/"/g,"")+'">'+esc(g)+'</button>'}).join("")+'</div>';var hs=Object.keys(GH).filter(function(g){return GH[g]});if(hs.length)h+='<div class="om3">Hiding here: '+hs.map(function(g){return'<button class="chip" data-k="u:'+g.replace(/"/g,"")+'">'+esc(g)+' ×</button>'}).join(" ")+'</div>';return h}
+function flash(t){OMSG=t;var e=$("omsg");if(e)e.innerHTML=oneMsgHtml();clearTimeout(OMT);OMT=setTimeout(function(){OMSG="";var e2=$("omsg");if(e2)e2.innerHTML=oneMsgHtml()},2200)}
+function oneAct(k){clearTimeout(OT);
  var m=RL[RI];if(!m)return;
- if(k==="l"){var v=2;setR(m.id,v);rtInfo();if(RATE[m.id]){RI=Math.min(RI+1,RL.length-1)}oneDraw()}
- else if(k==="w"){var i=WL.indexOf(m.id);if(i>=0)WL.splice(i,1);else WL.push(m.id);saveWL();recompute();rtInfo();oneDraw()}
- else if(k==="e"){if(SEEN[m.id])delete SEEN[m.id];else SEEN[m.id]=1;saveSeen();oneDraw()}
- else if(k==="s"){if(!RATE[m.id]&&!SEEN[m.id]&&WL.indexOf(m.id)<0){SKIP[m.id]=1;saveSkip()}RI=Math.min(RI+1,RL.length-1);oneDraw()}
- else if(k==="b"){RI=Math.max(RI-1,0);oneDraw()}
+ if(k.indexOf("g:")===0){var gg=k.slice(2);GH[gg]=1;saveGH();OFFER=[];OMSG="";rtList();flash("Hiding "+esc(gg)+" in favorites");return}
+ if(k.indexOf("u:")===0){delete GH[k.slice(2)];saveGH();OFFER=[];rtList();return}
+ if(k==="x"){SKIP[m.id]=1;saveSkip();OFFER=m.g.filter(function(g){return !GH[g]});OMSG="";var keep=RI;RL.splice(RI,1);if(RI>=RL.length)RI=Math.max(0,RL.length-1);oneDraw();return}
+ if(k==="l"){OFFER=[];setR(m.id,2);rtInfo();oneDraw();if(RATE[m.id]===2){flash("♥ Loved. Added to My list.");var cur=RI;OT=setTimeout(function(){if(RI===cur){OMSG="";RI=Math.min(RI+1,RL.length-1);oneDraw()}},1100)}}
+ else if(k==="w"){OFFER=[];var i=WL.indexOf(m.id);if(i>=0)WL.splice(i,1);else WL.push(m.id);saveWL();recompute();rtInfo();oneDraw();flash(i>=0?"Removed from My list.":"Added to My list.")}
+ else if(k==="e"){OFFER=[];var was=SEEN[m.id];if(was)delete SEEN[m.id];else SEEN[m.id]=1;saveSeen();oneDraw();flash(was?"Unmarked.":"✓ Marked as seen.")}
+ else if(k==="s"){OFFER=[];if(!RATE[m.id]&&!SEEN[m.id]&&WL.indexOf(m.id)<0){SKIP[m.id]=1;saveSkip()}RI=Math.min(RI+1,RL.length-1);oneDraw()}
+ else if(k==="b"){OFFER=[];RI=Math.max(RI-1,0);oneDraw()}
  else if(k==="t"){var a=$("oneT");if(a)a.click()}}
 $("one").onclick=function(e){var b=e.target.closest("button[data-k]");if(b){b.blur();oneAct(b.dataset.k)}};
 var TX=0,TY=0;$("one").addEventListener("touchstart",function(e){var t=e.touches[0];TX=t.clientX;TY=t.clientY},{passive:true});

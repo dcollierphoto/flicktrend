@@ -31,7 +31,7 @@ async function build(env, id) {
 }
 export default {
   async fetch(req, env) {
-    const h = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,PUT,OPTIONS","Access-Control-Allow-Headers":"content-type"};
+    const h = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,PUT,POST,OPTIONS","Access-Control-Allow-Headers":"content-type"};
     if (req.method === "OPTIONS") return new Response(null, {headers: h});
     const u = new URL(req.url), jh = {...h, "content-type": "application/json"};
     if (req.method === "GET" && u.pathname === "/t/search") {
@@ -43,6 +43,21 @@ export default {
         const all = await Promise.all(ids.map(i => build(env, i).catch(() => null)));
         return new Response(JSON.stringify(all.filter(Boolean)), {headers: jh});
       } catch (e) { return new Response("[]", {headers: jh}); }
+    }
+    if (req.method === "POST" && u.pathname === "/g/login") {
+      try {
+        const b = await req.json();
+        const tk = String(b.token || ""), sid = String(b.sid || "");
+        if (!/^[A-Za-z0-9._-]{20,3000}$/.test(tk) || !/^[A-Za-z0-9]{20,64}$/.test(sid)) return new Response("bad", {status: 400, headers: h});
+        const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(tk));
+        if (!r.ok) return new Response("bad token", {status: 401, headers: h});
+        const t = await r.json();
+        if (t.aud !== (env.GOOGLE_CLIENT_ID || "740481118572-0m6hql9g3kuf72jl6871dha2tlf9v0ua.apps.googleusercontent.com") || !t.sub) return new Response("wrong app", {status: 401, headers: h});
+        const key = "gmap:" + t.sub;
+        let cur = await env.STORE.get(key);
+        if (!cur) { cur = sid; await env.STORE.put(key, cur); }
+        return new Response(JSON.stringify({sid: cur, email: t.email || ""}), {headers: jh});
+      } catch (e) { return new Response("err", {status: 500, headers: h}); }
     }
     const mv = u.pathname.match(/^\/t\/movie\/(\d{1,9})$/);
     if (req.method === "GET" && mv) {

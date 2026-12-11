@@ -488,9 +488,10 @@ var SYNC_URL="https://flicktrend-sync.dcollierphoto.workers.dev",SYNC_OK=false,S
 function syncId(){var a="abcdefghijklmnopqrstuvwxyz0123456789",o="",r=new Uint8Array(24);crypto.getRandomValues(r);for(var i=0;i<24;i++)o+=a[r[i]%36];return o}
 function syncPull(){return new Promise(function(done){
  if(!SYNC_URL)return done();
- var adopted=false;
- try{var q=new URLSearchParams(location.search).get("sync");if(q&&/^[A-Za-z0-9]{20,64}$/.test(q)){localStorage.setItem("ft_sid",q);adopted=true;history.replaceState(null,"",location.pathname)}
+ var adopted=false,existed=false;
+ try{existed=!!localStorage.getItem("ft_sid");var q=new URLSearchParams(location.search).get("sync");if(q&&/^[A-Za-z0-9]{20,64}$/.test(q)){localStorage.setItem("ft_sid",q);adopted=true;existed=true;history.replaceState(null,"",location.pathname)}
   SID=localStorage.getItem("ft_sid");if(!SID){SID=syncId();localStorage.setItem("ft_sid",SID)}}catch(e){return done()}
+ if(!existed){SYNC_OK=true;if(Object.keys(RATE).length||WL.length)syncPush();return done()}
  fetch(SYNC_URL+"/s/ft"+SID).then(function(r){return r.ok?r.json():null}).then(function(j){
   var lts=+localStorage.getItem("ft_ts")||0;
   if(j&&j.rate){
@@ -499,7 +500,11 @@ function syncPull(){return new Promise(function(done){
    else{SYNC_OK=true;if(lts>j.ts)syncPush()}
   }else{SYNC_OK=true;if(Object.keys(RATE).length||WL.length)syncPush()}
   done()}).catch(function(){done()})})}
-function syncPush(){if(!SYNC_URL||!SYNC_OK)return;try{localStorage.setItem("ft_ts",String(Date.now()))}catch(e){}clearTimeout(SYNC_T);SYNC_T=setTimeout(function(){fetch(SYNC_URL+"/s/ft"+SID,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({rate:RATE,wl:WL,seen:SEEN,skip:SKIP,gh:GH,ts:+localStorage.getItem("ft_ts")||Date.now()})}).catch(function(){})},1500)}
+function syncBody(){return JSON.stringify({rate:RATE,wl:WL,seen:SEEN,skip:SKIP,gh:GH,ts:+localStorage.getItem("ft_ts")||Date.now()})}
+function syncPush(){if(!SYNC_URL||!SYNC_OK)return;try{localStorage.setItem("ft_ts",String(Date.now()))}catch(e){}clearTimeout(SYNC_T);SYNC_T=setTimeout(function(){SYNC_T=0;fetch(SYNC_URL+"/s/ft"+SID,{method:"PUT",headers:{"content-type":"application/json"},body:syncBody()}).catch(function(){})},6000)}
+function syncFlush(){if(!SYNC_URL||!SYNC_OK||!SYNC_T)return;clearTimeout(SYNC_T);SYNC_T=0;try{fetch(SYNC_URL+"/s/ft"+SID,{method:"PUT",headers:{"content-type":"application/json"},body:syncBody(),keepalive:true}).catch(function(){})}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(document.hidden)syncFlush()});
+addEventListener("pagehide",syncFlush);
 function syncLink(){return location.origin+location.pathname+"?sync="+SID}
 var G_ON=false;try{if(new URLSearchParams(location.search).get("google")==="1")localStorage.setItem("ft_gon","1");G_ON=localStorage.getItem("ft_gon")==="1"||!!localStorage.getItem("ft_gem")}catch(e){}
 var G_CID="740481118572-0m6hql9g3kuf72jl6871dha2tlf9v0ua.apps.googleusercontent.com";

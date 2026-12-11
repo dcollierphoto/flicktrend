@@ -1,4 +1,4 @@
-# FlickTrend
+# Bingeodon
 
 A "what to watch tonight" movie picker. Pick a mood, how much time you have and the streaming services you pay for, and it picks from what is popular right now. Includes daily charts, trailers and a watchlist.
 

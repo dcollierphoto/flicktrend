@@ -179,7 +179,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .fav{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:9}
 .fav.open{display:flex}
 .alt,.tile{position:relative}
-.rq{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:space-between;z-index:3}
+.rq{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:flex-end;z-index:3}
 .alt:has(.rqb.l.on) .at::before,.card:has(.rqb.l.on) .rt::before,.tile:has(.rqb.l.on) .tt::before,.pick:has(.rqb.l.on) h2::before{content:"♥ Loved"}
 .alt:has(.rqb.u.on) .at::before,.card:has(.rqb.u.on) .rt::before,.tile:has(.rqb.u.on) .tt::before,.pick:has(.rqb.u.on) h2::before{content:"👍 Liked"}
 .alt:has(.rqb.d.on) .at::before,.card:has(.rqb.d.on) .rt::before,.tile:has(.rqb.d.on) .tt::before,.pick:has(.rqb.d.on) h2::before{content:"👎 Not for me"}
@@ -253,8 +253,8 @@ function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;
 function pu(m){return m.poster.indexOf('data:')===0?m.poster:'https://image.tmdb.org/t/p/w342'+m.poster}
 var CAN_EMBED=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
 function poster(m,q){var h=hue(m.t);return'<div class="poster" style="background:linear-gradient(160deg,hsl('+h+',60%,40%),hsl('+((h+50)%360)+',60%,15%))">'+(m.poster?'<img src="'+pu(m)+'" alt="'+esc(m.t)+' poster" loading="lazy">':'<div style="padding:10px;position:relative">'+esc(m.t)+'</div>')+(q?rq(m):'')+'</div>'}
-function rq(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<span class="wlb'+(WL.indexOf(m.id)>=0?" on":"")+'" data-id="'+m.id+'" role="button" aria-label="Add to my list">'+(WL.indexOf(m.id)>=0?"✓":"+")+'</span><span class="rq"><span class="rqb d'+(r===-1?" on":"")+id+'" data-r="-1" role="button" aria-label="Not for me">👎</span><span class="rqb l'+(r===2?" on":"")+id+'" data-r="2" role="button" aria-label="Love it">♥</span><span class="rqb u'+(r===1?" on":"")+id+'" data-r="1" role="button" aria-label="Like it">👍</span></span>'}
-function rqText(m){var r=RATE[m.id]||0,id='" data-id="'+m.id;return'<button class="btn rqb d'+(r===-1?" on":"")+id+'" data-r="-1">👎 Not for me</button><button class="btn rqb l'+(r===2?" on":"")+id+'" data-r="2">♥ Love it</button><button class="btn rqb u'+(r===1?" on":"")+id+'" data-r="1">👍 Like it</button>'}
+function rq(m){var r=RATE[m.id]||0;return'<span class="rq"><span class="rqb l'+(r===2?" on":"")+'" data-id="'+m.id+'" data-r="2" role="button" aria-label="Love it, add to my list">♥</span></span>'}
+function rqText(m){var r=RATE[m.id]||0;return'<button class="btn rqb l'+(r===2?" on":"")+'" data-id="'+m.id+'" data-r="2">♥ Love it</button>'}
 function svSorted(m){return m.sv.slice().sort(function(a,b){return (S.sel.indexOf(b)>=0)-(S.sel.indexOf(a)>=0)})}
 function dots(m,all){if(!all&&S.sel.length===1&&!S.theaters&&m.sv.indexOf(S.sel[0])>=0)return'';var s=svSorted(m),n=all?s.length:3;return'<div class="dots">'+(s.length?s.slice(0,n).map(function(c){return'<span class="sb" style="background:'+SV[c][1]+'">'+SV[c][0]+'</span>'}).join("")+(s.length>n?'<span class="tag">+'+(s.length-n)+'</span>':''):'<span class="tag">'+nosv(m)+'</span>')+'</div>'}
 function nosv(m){return m.th===1?"In theaters now":m.th===2?"Coming soon":m.y&&m.y<new Date().getFullYear()?"Rent or buy":"Not streaming yet"}
@@ -456,7 +456,7 @@ function recompute(){TASTE={g:{},d:{}};var ids=Object.keys(RATE).concat(WL.filte
 function saveRate(){try{localStorage.setItem("ft_rate",JSON.stringify(RATE))}catch(e){}recompute();syncPush()}
 function tscore(m){if(RATE[m.id]===-1)return-999;var s=RATE[m.id]===2?5:RATE[m.id]===1?2:0;m.g.forEach(function(g){s+=TASTE.g[g]||0});s+=(TASTE.d[Math.floor(m.y/10)*10]||0)*.7;return s+m.va*.3+Math.log(m.pop+1)*.15+Math.random()*1.5}
 document.addEventListener("click",function(e){var b=e.target.closest(".rqb");if(!b)return;e.stopPropagation();e.preventDefault();
- var id=+b.dataset.id,v=+b.dataset.r;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;saveRate();
+ var id=+b.dataset.id,v=+b.dataset.r;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;var wi=WL.indexOf(id);if(RATE[id]===2){if(wi<0)WL.push(id)}else if(wi>=0)WL.splice(wi,1);saveWL();saveRate();
  [].forEach.call(document.querySelectorAll('.rqb[data-id="'+id+'"]'),function(x){x.classList.toggle("on",RATE[id]===+x.dataset.r)});
  if($("rtInfo"))rtInfo();
  if(RATE[id]===-1&&b.closest("#pick"))decide()},true);
@@ -468,7 +468,7 @@ function drawList(){var l=WL.map(byId).filter(Boolean);
 $("lpill").onclick=function(){drawList();$("lst").classList.add("open")};
 $("lst").onclick=function(e){if(e.target===$("lst")){$("lst").classList.remove("open");return}
  var r=e.target.closest(".lr");if(!r)return;var id=+r.dataset.id;
- if(e.target.closest(".lx")){WL.splice(WL.indexOf(id),1);saveWL();recompute();[].forEach.call(document.querySelectorAll('.wlb[data-id="'+id+'"]'),function(x){x.classList.remove("on");x.textContent="+"});drawGrid();return}
+ if(e.target.closest(".lx")){WL.splice(WL.indexOf(id),1);if(RATE[id]===2){delete RATE[id];saveRate();[].forEach.call(document.querySelectorAll('.rqb[data-id="'+id+'"]'),function(x){x.classList.remove("on")})}saveWL();recompute();[].forEach.call(document.querySelectorAll('.wlb[data-id="'+id+'"]'),function(x){x.classList.remove("on");x.textContent="+"});drawGrid();return}
  $("lst").classList.remove("open");openM(id)};
 document.addEventListener("click",function(e){var b=e.target.closest(".wlb");if(!b)return;e.stopPropagation();e.preventDefault();
  var id=+b.dataset.id,i=WL.indexOf(id);if(i>=0)WL.splice(i,1);else WL.push(id);saveWL();recompute();

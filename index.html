@@ -190,6 +190,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 @media(hover:hover){.alt .rqb,.tile .rqb,.card .rqb,.pick .rqb{opacity:0;transition:opacity .15s}.alt:hover .rqb,.tile:hover .rqb,.card:hover .rqb,.pick .poster:hover .rqb,.alt:focus-visible .rqb,.tile:focus-visible .rqb,.card:focus-visible .rqb{opacity:1}.rq .rqb:hover{transform:scale(1.18);background:#fff;border-color:#fff}.rq .rqb.l:hover{background:var(--acc)}.rq .rqb.u:hover{background:var(--up)}.rq .rqb.d:hover{background:#6b6b82}.rq .rqb{transition:transform .12s,background .12s}}
 .pick .rq .rqb{width:36px;height:36px;font-size:17px}
 .rq .rqb{width:30px;height:30px;border-radius:50%;background:#000c;border:1px solid #fff3;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
+.alt:has(.rqb.on) .at::before,.card:has(.rqb.on) .rt::before,.tile:has(.rqb.on) .tt::before,.pick:has(.rqb.on) h2::before{content:none!important;display:none!important}
+@media(hover:hover){.rq .rqb.on{opacity:1!important}}
 .rqb.l.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .rqb.u.on{background:var(--up);border-color:var(--up);color:#06210f}
 .rqb.d.on{background:#6b6b82;border-color:#6b6b82;color:#fff}

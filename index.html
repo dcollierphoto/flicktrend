@@ -202,12 +202,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .onec h2{font-size:30px;letter-spacing:-.02em;margin-bottom:4px}
 .onec .meta{color:var(--mut);margin-bottom:8px}
 .onec p{color:#ddd;margin:12px 0}
-.ob .pill{transition:.15s}.ob .l{background:var(--acc);border-color:var(--acc);color:#fff;font-size:17px}.ob .l.on{background:var(--acc);filter:brightness(.85)}.ob .s{background:transparent;border:2px solid var(--line);color:var(--tx);font-size:17px}.ob .s:hover{border-color:var(--tx)}.ob .s.on{background:#1f9d57;border-color:#1f9d57;color:#fff}.ob .l:hover{filter:brightness(1.12)}
+.ob .pill{transition:.15s}.ob .l{background:var(--acc);border-color:var(--acc);color:#fff;font-size:17px}.ob .l.on{background:var(--acc);filter:brightness(.85)}.ob .s{background:transparent;border:2px solid var(--line);color:var(--tx);font-size:17px}.ob .s:hover,.ob .w:hover{border-color:var(--tx)}.ob .w{background:transparent;border:2px solid var(--line);color:var(--tx);font-size:17px}.ob .w.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}.ob .s.on{background:#1f9d57;border-color:#1f9d57;color:#fff}.ob .l:hover{filter:brightness(1.12)}
 .pill2{border-radius:999px!important;padding:11px 20px!important}
-.ob{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ob{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
 .ob button{padding:14px 6px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:15px;font-weight:700}
 .ob button small{display:block;font-weight:500;color:var(--mut);font-size:12px;margin-top:2px}
-.ob .l.on{background:var(--acc);border-color:var(--acc);color:#fff}.ob .u.on{background:var(--up);border-color:var(--up);color:#06210f}.ob .d.on{background:#6b6b82;border-color:#6b6b82;color:#fff}.ob .w{grid-column:1/-1}.ob .w.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
+.ob .l.on{background:var(--acc);border-color:var(--acc);color:#fff}.ob .u.on{background:var(--up);border-color:var(--up);color:#06210f}.ob .d.on{background:#6b6b82;border-color:#6b6b82;color:#fff}.ob .w.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
 .ob .l.on small,.ob .d.on small,.ob .u.on small,.ob .w.on small{color:inherit}
 .onav{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
 .keys{color:var(--mut);font-size:12.5px;margin-top:14px}
@@ -225,7 +225,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .obm .l.on{background:var(--acc);border-color:var(--acc)}.obm .u.on{background:var(--up);border-color:var(--up)}.obm .d.on{background:#6b6b82;border-color:#6b6b82}
 .onec>div:last-child{width:100%;text-align:center}
 .onec .dots{justify-content:center}.onec h2{font-size:20px;margin:0}.onec .meta{font-size:12px;margin:2px 0}.onec>div:last-child>.tag,.onec .lbl,.onec p,.keys,.ob .l{display:none}
-.ob{margin-top:4px;display:block}.ob .s{padding:9px;width:100%;font-size:15px}.onav .btn{padding:8px 12px;font-size:13px}.onav{margin-top:6px;justify-content:center}
+.ob{margin-top:4px;display:flex;gap:8px}.ob .s,.ob .w{padding:9px;flex:1;font-size:14px}.onav .btn{padding:8px 12px;font-size:13px}.onav{margin-top:6px;justify-content:center}
 }
 .rth{padding:14px max(14px,calc((100% - 1000px)/2));border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .rth b{font-size:18px}.rth span{color:var(--mut);font-size:13px}
@@ -489,11 +489,12 @@ function rtList(){var q=nrm($("rtq").value);RL=D.filter(function(m){return m.pos
 function oneDraw(){
  var m=RL[RI];if(!m){$("one").innerHTML='<div class="empty">No movies found.</div>';return}
  var r=RATE[m.id]||0,w=WL.indexOf(m.id)>=0;
- $("one").innerHTML='<div class="onec"><div class="pw">'+poster(m)+'<div class="obm"><button class="l'+(r===2?" on":"")+'" data-k="l" aria-label="Love it, add to my list">♥</button></div></div><div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="pill l'+(r===2?" on":"")+'" data-k="l">♥ '+(r===2?"Loved":"Love it")+'</button><button class="pill s'+(SEEN[m.id]?" on":"")+'" data-k="e">'+(SEEN[m.id]?"✓ Seen it":"Seen it")+'</button></div><div class="onav"><button class="btn pill2" data-k="b">← Back</button><button class="btn pri pill2" data-k="s">Next →</button><a class="btn pill2" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="keys">Phone: swipe up to love, left or right to skip. Keys: ↑ love · → next · ← back · T trailer</div></div></div>';
+ $("one").innerHTML='<div class="onec"><div class="pw">'+poster(m)+'<div class="obm"><button class="l'+(r===2?" on":"")+'" data-k="l" aria-label="Love it, add to my list">♥</button></div></div><div><div class="tag">'+(RI+1)+' of '+RL.length+'</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="lbl" style="margin:8px 0 2px">Where to watch</div>'+dots(m,true)+'<p>'+esc(m.syn||"")+'</p><div class="ob"><button class="pill l'+(r===2?" on":"")+'" data-k="l">♥ '+(r===2?"Loved":"Love it")+'</button><button class="pill s'+(SEEN[m.id]?" on":"")+'" data-k="e">'+(SEEN[m.id]?"✓ Seen it":"Seen it")+'</button><button class="pill w'+(w?" on":"")+'" data-k="w">'+(w?"✓ On my list":"+ Want to see")+'</button></div><div class="onav"><button class="btn pill2" data-k="b">← Back</button><button class="btn pri pill2" data-k="s">Next →</button><a class="btn pill2" id="oneT" target="_blank" rel="noopener" href="'+trailer(m)+'">Trailer (T)</a></div><div class="keys">Phone: swipe up to love, left or right to skip. Keys: ↑ love · → next · ← back · T trailer</div></div></div>';
  var t=$("oneT");if(t&&CAN_EMBED&&m.yt)t.onclick=function(e){e.preventDefault();openM(m.id,true)}}
 function oneAct(k){
  var m=RL[RI];if(!m)return;
  if(k==="l"){var v=2;setR(m.id,v);rtInfo();if(RATE[m.id]){RI=Math.min(RI+1,RL.length-1)}oneDraw()}
+ else if(k==="w"){var i=WL.indexOf(m.id);if(i>=0)WL.splice(i,1);else WL.push(m.id);saveWL();recompute();rtInfo();oneDraw()}
  else if(k==="e"){if(SEEN[m.id])delete SEEN[m.id];else SEEN[m.id]=1;saveSeen();oneDraw()}
  else if(k==="s"){RI=Math.min(RI+1,RL.length-1);oneDraw()}
  else if(k==="b"){RI=Math.max(RI-1,0);oneDraw()}

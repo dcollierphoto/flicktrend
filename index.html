@@ -342,7 +342,7 @@ $("alts").onclick=function(e){var b=e.target.closest(".alt");if(!b)return;var m=
 function showPick(m){
  if(!m){$("pick").innerHTML='<div class="meta">Nothing fits that mix. Try taking one choice off.</div>';return}
  $("pick").innerHTML=poster(m,1)+'<div><div class="lbl" style="margin-top:0">Tonight\'s pick</div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+'</div><div class="why">'+why(m)+'</div>'+'<div class="lbl" style="margin:10px 0 2px">Where to watch</div>'+dots(m,true)+'<div class="btnrow" style="margin-top:12px"><a class="btn pri" id="tbtn" target="_blank" rel="noopener" href="'+trailer(m)+'">Watch trailer</a>'+'<button class="btn" id="more">Details</button></div></div>';
- $("more").onclick=function(){openM(m.id)};var tb=$("tbtn");if(tb&&CAN_EMBED&&m.yt)tb.onclick=function(e){e.preventDefault();openM(m.id,true)}}
+ $("more").onclick=function(){openM(m.id)};var pp=$("pick").querySelector(".poster"),ph=$("pick").querySelector("h2");[pp,ph].forEach(function(x){if(x){x.style.cursor="pointer";x.onclick=function(){openM(m.id)}}});var tb=$("tbtn");if(tb&&CAN_EMBED&&m.yt)tb.onclick=function(e){e.preventDefault();openM(m.id,true)}}
 $("go").onclick=decide;$("brw").onclick=function(){$("browse").scrollIntoView({behavior:"smooth",block:"start"})};
 $("clr").onclick=function(){S.moods=[];S.decs=[];S.gens=[];S.colls=[];mixChanged()};
 

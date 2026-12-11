@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .pick .wlb{width:36px;height:36px}
 @media(hover:hover){.alt .wlb,.tile .wlb,.card .wlb,.pick .wlb{opacity:0;transition:opacity .15s}.alt:hover .wlb,.tile:hover .wlb,.card:hover .wlb,.pick .poster:hover .wlb{opacity:1}.wlb:hover{background:#fff;color:#111}}
 #lpill{position:fixed;right:16px;bottom:16px;z-index:9;display:none;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;font-size:15px;box-shadow:0 6px 20px #0008;cursor:pointer}
-#lpill.show{display:block}
+#lpill.show{display:block}#rt.open~#lpill{display:none!important}
 #lst{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:11}
 #lst.open{display:flex}
 #lbox{background:var(--card);border:1px solid var(--line);border-radius:22px;max-width:520px;width:100%;max-height:86vh;overflow:auto;padding:20px}
@@ -246,7 +246,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .ws{width:100%;margin-top:6px;padding:9px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:600}
 .ws.on{background:var(--acc2);border-color:var(--acc2);color:#1a0b10}
 </style>
-<div class="fav" id="rt"><div class="rth"><b>Mark your favorites</b><span id="rtInfo"></span><div class="seg" id="rtMode"><button class="on" data-m="one">One at a time</button><button data-m="grid">Grid</button></div><input id="rtq" placeholder="Find a movie you love" aria-label="Find a movie"><button class="chip" id="syncBtn" style="display:none">Back up / use on my phone</button><button class="chip" id="rtX">Done</button></div><div class="one" id="one"></div><div class="rtg" id="rtg" style="display:none"></div></div>
+<div class="fav" id="rt"><div class="rth"><b>Mark your favorites</b><span id="rtInfo"></span><div class="seg" id="rtMode"><button class="on" data-m="one">One at a time</button><button data-m="grid">Grid</button></div><input id="rtq" placeholder="Find a movie you love" aria-label="Find a movie"><button class="chip" id="syncBtn" style="display:none">Back up / use on my phone</button><button class="chip" id="rtL">My list</button><button class="chip" id="rtX">Done</button></div><div class="one" id="one"></div><div class="rtg" id="rtg" style="display:none"></div></div>
 <button id="lpill"></button><div id="lst"><div id="lbox"></div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 
@@ -471,11 +471,11 @@ document.addEventListener("click",function(e){var b=e.target.closest(".rqb");if(
  if($("rtInfo"))rtInfo();
  if(RATE[id]===-1&&b.closest("#pick"))decide()},true);
 
-function updList(){var p=$("lpill");if(!p)return;p.textContent="My list ("+WL.length+")";p.classList.toggle("show",WL.length>0);if($("lst").classList.contains("open"))drawList()}
+function updList(){if($("rtL"))$("rtL").textContent="My list ("+WL.length+")";var p=$("lpill");if(!p)return;p.textContent="My list ("+WL.length+")";p.classList.toggle("show",WL.length>0);if($("lst").classList.contains("open"))drawList()}
 function drawList(){var l=WL.map(byId).filter(Boolean);
  $("lbox").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h3>My list ('+l.length+')</h3><button class="chip" id="lcl">Close</button></div>'+(l.map(function(m){return'<div class="lr" data-id="'+m.id+'"><div class="lp" style="background-image:url('+pu(m)+')"></div><div class="li"><b>'+esc(m.t)+'</b><small>'+m.y+' · '+(m.sv.length?svName(m)||"Streaming":nosv(m))+'</small></div><button class="lx" aria-label="Remove">×</button></div>'}).join("")||'<div class="empty">Nothing here yet.</div>');
  $("lcl").onclick=function(){$("lst").classList.remove("open")}}
-$("lpill").onclick=function(){drawList();$("lst").classList.add("open")};
+$("lpill").onclick=function(){drawList();$("lst").classList.add("open")};$("rtL").onclick=$("lpill").onclick;updList();
 $("lst").onclick=function(e){if(e.target===$("lst")){$("lst").classList.remove("open");return}
  var r=e.target.closest(".lr");if(!r)return;var id=+r.dataset.id;
  if(e.target.closest(".lx")){WL.splice(WL.indexOf(id),1);if(RATE[id]===2){delete RATE[id];saveRate();[].forEach.call(document.querySelectorAll('.rqb[data-id="'+id+'"]'),function(x){x.classList.remove("on")})}saveWL();recompute();[].forEach.call(document.querySelectorAll('.wlb[data-id="'+id+'"]'),function(x){x.classList.remove("on");x.textContent="+"});drawGrid();return}

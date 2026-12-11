@@ -476,7 +476,7 @@ function recompute(){TASTE={g:{},d:{}};var ids=Object.keys(RATE).concat(WL.filte
 function saveRate(){try{localStorage.setItem("ft_rate",JSON.stringify(RATE))}catch(e){}recompute();syncPush()}
 function tscore(m){if(RATE[m.id]===-1)return-999;var s=RATE[m.id]===2?5:RATE[m.id]===1?2:0;m.g.forEach(function(g){s+=TASTE.g[g]||0});s+=(TASTE.d[Math.floor(m.y/10)*10]||0)*.7;return s+m.va*.3+Math.log(m.pop+1)*.15+Math.random()*1.5}
 document.addEventListener("click",function(e){var b=e.target.closest(".rqb");if(!b)return;e.stopPropagation();e.preventDefault();
- var id=+b.dataset.id,v=+b.dataset.r;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;var wi=WL.indexOf(id);if(RATE[id]===2){if(wi<0)WL.push(id)}else if(wi>=0)WL.splice(wi,1);saveWL();saveRate();
+ var id=+b.dataset.id,v=+b.dataset.r;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;var wi=WL.indexOf(id);if(RATE[id]===2){if(wi<0)WL.push(id);if(!SEEN[id]){SEEN[id]=1;saveSeen()}}else if(wi>=0)WL.splice(wi,1);saveWL();saveRate();
  [].forEach.call(document.querySelectorAll('.rqb[data-id="'+id+'"]'),function(x){x.classList.toggle("on",RATE[id]===+x.dataset.r)});
  if($("rtInfo"))rtInfo();
  if(RATE[id]===-1&&b.closest("#pick"))decide()},true);
@@ -495,7 +495,7 @@ document.addEventListener("click",function(e){var b=e.target.closest(".wlb");if(
  [].forEach.call(document.querySelectorAll('.wlb[data-id="'+id+'"]'),function(x){var on=WL.indexOf(id)>=0;x.classList.toggle("on",on);x.textContent=on?"✓":"+"})},true);
 var RL=[],RSHOWN=0;
 function rcard(m){var r=RATE[m.id]||0;return'<div class="rc'+(r===-1?" hated":"")+'" data-id="'+m.id+'">'+poster(m)+'<div class="tt">'+esc(m.t)+'<small>'+m.y+'</small>'+dots(m)+'</div><div class="rb"><button class="l'+(r===2?" on":"")+'" data-r="2" aria-label="Love it, add to my list">♥ Love it</button></div></div>'}
-function setR(id,v){id=+id;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;var wi=WL.indexOf(id);if(RATE[id]===2){if(wi<0)WL.push(id)}else if(wi>=0)WL.splice(wi,1);saveWL();saveRate()}
+function setR(id,v){id=+id;if(RATE[id]===v)delete RATE[id];else RATE[id]=v;var wi=WL.indexOf(id);if(RATE[id]===2){if(wi<0)WL.push(id);if(!SEEN[id]){SEEN[id]=1;saveSeen()}}else if(wi>=0)WL.splice(wi,1);saveWL();saveRate()}
 var RMODE="one",RI=0;
 function rtList(){var q=nrm($("rtq").value);RL=D.filter(function(m){return m.poster&&(q?mq(m,q):!(RATE[m.id]||SEEN[m.id]||SKIP[m.id]||WL.indexOf(m.id)>=0||m.g.some(function(g){return GH[g]})))}).sort(function(a,b){return b.pop-a.pop});RSHOWN=0;RI=0;$("rtg").innerHTML="";
  $("rtg").style.display=RMODE==="grid"?"grid":"none";$("one").style.display=RMODE==="one"?"block":"none";
@@ -514,7 +514,7 @@ function oneAct(k){clearTimeout(OT);
  if(k.indexOf("g:")===0){var gg=k.slice(2);GH[gg]=1;saveGH();OFFER=[];OMSG="";rtList();flash("Hiding "+esc(gg)+" in favorites");return}
  if(k.indexOf("u:")===0){delete GH[k.slice(2)];saveGH();OFFER=[];rtList();return}
  if(k==="x"){SKIP[m.id]=1;saveSkip();OFFER=m.g.filter(function(g){return !GH[g]});OMSG="";var keep=RI;RL.splice(RI,1);if(RI>=RL.length)RI=Math.max(0,RL.length-1);oneDraw();return}
- if(k==="l"){OFFER=[];setR(m.id,2);rtInfo();oneDraw();if(RATE[m.id]===2){flash("♥ Loved. Added to My list.");burst()}}
+ if(k==="l"){OFFER=[];setR(m.id,2);rtInfo();oneDraw();if(RATE[m.id]===2){flash("♥ Loved. Added to My list and marked seen.");burst()}}
  else if(k==="w"){OFFER=[];var i=WL.indexOf(m.id);if(i>=0)WL.splice(i,1);else WL.push(m.id);saveWL();recompute();rtInfo();oneDraw();flash(i>=0?"Removed from My list.":"Added to My list.")}
  else if(k==="e"){OFFER=[];var was=SEEN[m.id];if(was)delete SEEN[m.id];else SEEN[m.id]=1;saveSeen();oneDraw();flash(was?"Unmarked.":"✓ Marked as seen.")}
  else if(k==="s"){OFFER=[];if(!RATE[m.id]&&!SEEN[m.id]&&WL.indexOf(m.id)<0){SKIP[m.id]=1;saveSkip()}RI=Math.min(RI+1,RL.length-1);oneDraw()}

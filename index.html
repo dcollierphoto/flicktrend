@@ -115,13 +115,22 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .clist{display:flex;flex-direction:column;gap:10px}
 .crow{display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:.15s;text-align:left}
 .crow:hover{border-color:#555;background:var(--card2)}
-.crk{width:34px;text-align:center;font-size:24px;font-weight:800;color:var(--mut);flex:none}.crk.top{color:var(--acc2)}
+.crk{width:34px;text-align:center;font-size:24px;font-weight:800;color:var(--mut);flex:none}.crk.t3{color:var(--acc2)}
 .cth{width:56px;flex:none}.cth .poster{width:100%;aspect-ratio:2/3;border-radius:10px}
 .cinf{flex:1;min-width:0}.ctt{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmt{color:var(--mut);font-size:13px;margin:2px 0 4px}
 .crow .bar{max-width:260px}.crow .dl{flex:none}
 .crh{width:38px;height:38px;border-radius:50%;background:#000a;border:1px solid #fff3;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex:none}
 .cmore{align-self:center;margin-top:4px;padding:10px 22px;font-size:15px}
 @media(max-width:560px){.crow{gap:10px;padding:8px 10px}.crk{width:26px;font-size:19px}.cth{width:48px}.ctt{font-size:15px}}
+#chart .cth,#chart .cmt,#chart .bar{display:none}
+#chart.clist{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+#chart .crow{padding:6px 12px;gap:10px;border-radius:12px}
+#chart .crk{width:24px;font-size:16px}
+#chart .ctt{font-size:14.5px;flex:1}
+#chart .cinf{display:flex;align-items:center;gap:10px;min-width:0}#chart .cinf .dots{margin:0;flex:none;flex-wrap:nowrap}
+#chart .crh{width:28px;height:28px;font-size:13px}
+#chart .cmore{grid-column:1/-1}
+@media(max-width:700px){#chart.clist{grid-template-columns:1fr}}
 .strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin;min-width:0}
 .card{flex:none;width:158px;scroll-snap-align:start;text-align:left;position:relative}
 .card .poster{width:100%;aspect-ratio:2/3;transition:transform .2s}
@@ -151,13 +160,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 @media(max-width:560px){.card{width:136px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}}
 </style>
 <div class="wrap">
-  <section class="sec">
-  <div class="sech">
-   <div><h3>The charts</h3><div class="sub" id="chartSub">Most popular streaming right now</div></div>
-   <div style="display:flex;gap:10px;align-items:center"><div class="seg" id="mode"><button class="on" data-m="w">Popular now</button><button data-m="r">Talk of tomorrow</button></div></div>
-  </div>
-  <div class="clist" id="chart"></div>
- </section>
 
  <section class="sec" id="browse">
   <div class="tools">
@@ -168,6 +170,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   </div>
   <div class="grid" id="grid"></div>
   <button class="btn" id="more2" style="display:none;margin:18px auto 0;width:200px;text-align:center">Show more</button>
+ </section>
+
+  <section class="sec" id="trending">
+  <div class="sech">
+   <div><h3>Trending now</h3><div class="sub" id="chartSub">Most popular streaming right now</div></div>
+   <div style="display:flex;gap:10px;align-items:center"><div class="seg" id="mode"><button class="on" data-m="w">Popular now</button><button data-m="r">Talk of tomorrow</button></div></div>
+  </div>
+  <div class="clist" id="chart"></div>
  </section>
 </div>
 
@@ -378,7 +388,7 @@ function drawChart(){
  var N=S.cn||10;
  $("chart").innerHTML=l.slice(0,N).map(function(m,i){
   var r=RATE[m.id]===2;
-  return'<div class="crow" data-id="'+m.id+'" role="button" tabindex="0"><span class="crk'+(i<3?" top":"")+'">'+(i+1)+'</span><div class="cth">'+poster(m)+'</div><div class="cinf"><div class="ctt">'+esc(m.t)+'</div><div class="cmt">'+m.y+' · '+m.g.slice(0,2).join(", ")+'</div>'+dots(m)+(S.mode==="w"?'<div class="bar"><i style="width:'+Math.round(m.pop/mx*100)+'%"></i></div>':'')+'</div>'+(m.rank&&S.mode==="r"?deltaLabel(m):'')+'<span class="rqb l crh'+(r?" on":"")+'" data-id="'+m.id+'" data-r="2" role="button" aria-label="Love it, add to my list">♥</span></div>'}).join("")||'<div class="empty">Nothing trending on these services today.</div>';
+  return'<div class="crow" data-id="'+m.id+'" role="button" tabindex="0"><span class="crk'+(i<3?" t3":"")+'">'+(i+1)+'</span><div class="cth">'+poster(m)+'</div><div class="cinf"><div class="ctt">'+esc(m.t)+'</div><div class="cmt">'+m.y+' · '+m.g.slice(0,2).join(", ")+'</div>'+dots(m)+(S.mode==="w"?'<div class="bar"><i style="width:'+Math.round(m.pop/mx*100)+'%"></i></div>':'')+'</div>'+(m.rank&&S.mode==="r"?deltaLabel(m):'')+'<span class="rqb l crh'+(r?" on":"")+'" data-id="'+m.id+'" data-r="2" role="button" aria-label="Love it, add to my list">♥</span></div>'}).join("")||'<div class="empty">Nothing trending on these services today.</div>';
  if(l.length>N)$("chart").insertAdjacentHTML("beforeend",'<button class="chip cmore" id="cmore">Show 10 more</button>');
  if($("cmore"))$("cmore").onclick=function(){S.cn=N+10;drawChart()}}
 $("chart").onclick=function(e){if(e.target.closest("#cmore"))return;var b=e.target.closest(".crow");if(b)openM(+b.dataset.id)};

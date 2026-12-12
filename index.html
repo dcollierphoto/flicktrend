@@ -205,6 +205,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .modal.open{display:flex}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:22px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:22px;display:grid;grid-template-columns:170px 1fr;gap:20px;position:relative}
 .sheet .poster{width:170px;height:255px}
+.related{margin-top:14px}
+.related button{display:block;width:100%;text-align:left;margin-top:6px}
+.related small{display:block;color:var(--mut);margin-top:2px}
 .sheet h2{font-size:26px;letter-spacing:-.02em;margin-bottom:4px;padding-right:20px}
 .sheet p{color:#ddd;margin:10px 0;font-size:15px}
 .x{position:absolute;right:12px;top:10px;font-size:26px;color:var(--mut);padding:4px 10px}
@@ -462,11 +465,40 @@ $("wlBtn").onclick=function(){S.showWL=!S.showWL;drawGrid()};
 $("grid").onclick=function(e){var b=e.target.closest(".tile");if(b)openM(+b.dataset.id)};
 
 function byId(id){return D.filter(function(m){return m.id===id})[0]}
+function relatedMovies(movie){
+ return D.filter(function(candidate){return candidate.id!==movie.id&&RATE[candidate.id]!==-1})
+ .map(function(candidate){
+  var genres=candidate.g.filter(function(genre){return movie.g.includes(genre)}).length;
+  var collections=(candidate.c||[]).filter(function(collection){return (movie.c||[]).includes(collection)}).length;
+  var directors=(candidate.dir||[]).filter(function(director){return (movie.dir||[]).includes(director)}).length;
+  var score=4*genres/(new Set(movie.g.concat(candidate.g)).size||1)+collections*3+directors*2;
+  return {movie:candidate,score:score,onService:onSel(candidate)};
+ }).filter(function(result){return result.score>0})
+ .sort(function(a,b){return b.score-a.score||b.onService-a.onService||b.movie.pop-a.movie.pop})
+ .slice(0,6).map(function(result){return result.movie});
+}
 function openM(id,play){
  var m=byId(id),saved=WL.indexOf(id)>=0;
- $("sheet").innerHTML='<button class="x" id="cl" aria-label="Close">×</button>'+poster(m)+'<div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="pills">'+(m.sv.length?m.sv.map(function(s){return'<span class="pill" style="background:'+SV[s][1]+'">'+SV[s][0]+'</span>'}).join(""):'<span class="pill">'+nosv(m)+'</span>')+'</div>'+(m.wl?'<div class="inf"><a href="'+esc(m.wl)+'" target="_blank" rel="noopener" style="color:#8ab4ff">See all ways to watch, with prices</a></div>':'')+(m.ot&&m.ot.length?'<div class="inf"><b>Also on</b> '+esc(m.ot.join(", "))+'</div>':'')+(m.rb&&m.rb.length?'<div class="inf"><b>Rent or buy</b> '+esc(m.rb.join(", "))+'</div>':'')+(m.dir&&m.dir.length?'<div class="inf"><b>Director</b> '+esc(m.dir.join(", "))+'</div>':'')+(m.pp&&m.pp.length?'<div class="inf"><b>Also in this</b> '+esc(m.pp.join(", "))+' (smaller part)</div>':'')+(m.cast&&m.cast.length?'<div class="inf"><b>Cast</b> '+esc(m.cast.join(", "))+'</div>':'')+(play&&m.yt?'<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+m.yt+'?autoplay=1&rel=0" title="'+esc(m.t)+' trailer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>':'')+'<p>'+esc(m.syn||"No description yet.")+'</p><p style="color:var(--acc2);font-weight:600">'+why(m)+'</p><div class="btnrow"><a class="btn pri" id="mtb" target="_blank" rel="noopener" href="'+trailer(m)+'">'+(play?"Open on YouTube":"Watch trailer")+'</a>'+rqText(m)+'<button class="btn" id="sv">'+(saved?"Saved ✓":"Save for later")+'</button><button class="btn" id="msn"'+(SEEN[id]?' style="background:#1f9d57;border-color:#1f9d57;color:#fff"':'')+'>'+(SEEN[id]?"✓ Seen it":"Seen it")+'</button></div></div>';
+ $("sheet").innerHTML='<button class="x" id="cl" aria-label="Close">×</button>'+poster(m)+'<div><h2>'+esc(m.t)+'</h2><div class="meta">'+m.y+' · '+fmtRt(m.rt)+' · '+m.g.join(", ")+(m.va>0?' · TMDB '+m.va:'')+'</div><div class="pills">'+(m.sv.length?m.sv.map(function(s){return'<span class="pill" style="background:'+SV[s][1]+'">'+SV[s][0]+'</span>'}).join(""):'<span class="pill">'+nosv(m)+'</span>')+'</div>'+(m.wl?'<div class="inf"><a href="'+esc(m.wl)+'" target="_blank" rel="noopener" style="color:#8ab4ff">See all ways to watch, with prices</a></div>':'')+(m.ot&&m.ot.length?'<div class="inf"><b>Also on</b> '+esc(m.ot.join(", "))+'</div>':'')+(m.rb&&m.rb.length?'<div class="inf"><b>Rent or buy</b> '+esc(m.rb.join(", "))+'</div>':'')+(m.dir&&m.dir.length?'<div class="inf"><b>Director</b> '+esc(m.dir.join(", "))+'</div>':'')+(m.pp&&m.pp.length?'<div class="inf"><b>Also in this</b> '+esc(m.pp.join(", "))+' (smaller part)</div>':'')+(m.cast&&m.cast.length?'<div class="inf"><b>Cast</b> '+esc(m.cast.join(", "))+'</div>':'')+(play&&m.yt?'<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+m.yt+'?autoplay=1&rel=0" title="'+esc(m.t)+' trailer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>':'')+'<p>'+esc(m.syn||"No description yet.")+'</p><p style="color:var(--acc2);font-weight:600">'+why(m)+'</p><div class="btnrow"><a class="btn pri" id="mtb" target="_blank" rel="noopener" href="'+trailer(m)+'">'+(play?"Open on YouTube":"Watch trailer")+'</a>'+rqText(m)+'<button class="btn" id="sv">'+(saved?"Saved ✓":"Save for later")+'</button><button class="btn" id="msn"'+(SEEN[id]?' style="background:#1f9d57;border-color:#1f9d57;color:#fff"':'')+'>'+(SEEN[id]?"✓ Seen it":"Seen it")+'</button><button class="btn" id="relatedBtn" aria-expanded="false" aria-controls="relatedMovies">You May Also Like</button></div><div class="related" id="relatedMovies" hidden></div></div>';
  $("modal").classList.add("open");
  $("cl").onclick=closeM;
+ var sheet=$("sheet"),related=$("relatedMovies");
+ sheet.scrollTop=0;
+ $("relatedBtn").onclick=function(){
+  var expanded=related.hidden;
+  this.setAttribute("aria-expanded",String(expanded));
+  related.hidden=!expanded;
+  if(!expanded)return;
+  related.innerHTML=relatedMovies(m).map(function(movie){
+   var service=svName(movie)||(movie.sv.length?SV[movie.sv[0]][0]:nosv(movie));
+   return '<button class="btn" data-id="'+movie.id+'">'+esc(movie.t)+'<small>'+esc([movie.y,movie.g.slice(0,2).join(", "),service].filter(Boolean).join(" · "))+'</small></button>';
+  }).join("")||'<p>No related movies found in the catalog.</p>';
+  if(related.getBoundingClientRect().top>=sheet.getBoundingClientRect().bottom)related.scrollIntoView({block:"nearest"});
+ };
+ related.onclick=function(e){
+  var button=e.target.closest("button[data-id]");
+  if(button){openM(+button.dataset.id);$("cl").focus()}
+ };
  var mt=$("mtb");if(mt&&CAN_EMBED&&m.yt&&!play)mt.onclick=function(e){e.preventDefault();openM(id,true)};
  $("msn").onclick=function(){if(SEEN[id])delete SEEN[id];else SEEN[id]=1;saveSeen();var on=!!SEEN[id];this.textContent=on?"✓ Seen it":"Seen it";this.style.cssText=on?"background:#1f9d57;border-color:#1f9d57;color:#fff":"";decide()};
  $("sv").onclick=function(){var i=WL.indexOf(id);if(i>=0)WL.splice(i,1);else{WL.push(id)}saveWL();this.textContent=WL.indexOf(id)>=0?"Saved ✓":"Save for later";drawGrid()}}

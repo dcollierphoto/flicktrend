@@ -344,6 +344,7 @@ function saveSel(){try{localStorage.setItem("ft_sel",JSON.stringify({sel:S.sel,t
 
 var MOODS=[["laugh","Laugh"],["thrill","Thrill"],["think","Think"],["cry","Feel"],["wow","Wow"]];
 var DECS=[["197","70s"],["198","80s"],["199","90s"],["200","2000s"],["201","2010s"],["202","New"]];
+var NEWY=new Date().getFullYear();
 var GENS=[["Action","Action"],["Comedy","Comedy"],["Romance","Romance"],["Horror","Horror"],["Science Fiction","Sci-Fi"],["Drama","Drama"],["Animation","Animation"],["Family","Family"],["Crime","Crime"],["Adventure","Adventure"],["Thriller","Thriller"],["Fantasy","Fantasy"]];
 function mchips(el,list,key){
  el.innerHTML=list.map(function(x){return'<button class="chip'+(S[key].indexOf(x[0])>=0?" on":"")+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("");
@@ -352,7 +353,7 @@ function drawMix(){mchips($("moods"),MOODS,"moods");mchips($("decs"),DECS,"decs"
 function mixChanged(){S.shown=48;S.allSvc=false;drawMix();drawGrid();decide()}
 function matchMix(m){
  if(S.moods.length&&!moods(m).some(function(x){return S.moods.indexOf(x)>=0}))return false;
- if(S.decs.length&&S.decs.indexOf(String(Math.floor(m.y/10)))<0)return false;
+ if(S.decs.length&&!S.decs.some(function(d){if(d==="202")return m.y>=NEWY-1;return String(Math.floor(m.y/10))===d}))return false;
  if(S.gens.length&&!m.g.some(function(x){return S.gens.indexOf(x)>=0}))return false;
  if(S.colls.length&&!inColl(m))return false;
  return true}
